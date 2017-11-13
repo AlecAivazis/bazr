@@ -9,10 +9,9 @@ node_js:
 
 # setup yarn
 cache:
-  yarn: true
   directories:
     - server/node_modules
 
 # command to run tests
 script:
-  - cd server && npm run test:coverage:report
+  - cd server && npm i && npm run test:coverage:report
