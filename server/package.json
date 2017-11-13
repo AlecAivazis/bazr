@@ -49,6 +49,7 @@
         "sqlite": "^2.8.0"
     },
     "devDependencies": {
-        "coveralls": "^3.0.0"
+        "coveralls": "^3.0.0",
+        "jest": "^21.2.1"
     }
 }
