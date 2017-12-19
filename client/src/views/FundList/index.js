@@ -8,8 +8,6 @@ import PropTypes from 'prop-types'
 import styles from './styles'
 import { createFund } from '../../mutations'
 
-console.log(React.Fragment)
-
 const FundList = (_, { environment }) => (
     <React.Fragment>
         <View style={styles.header}>
