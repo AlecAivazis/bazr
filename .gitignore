@@ -7,6 +7,8 @@
 /server/.env
 /server/dev.sqlite3
 /server/coverage
-/*/build
+/client/build
+/contracts/build/*.json
+/contracts/node_modules
 __generated__
 .DS_Store

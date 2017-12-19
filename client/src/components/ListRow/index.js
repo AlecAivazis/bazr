@@ -2,7 +2,7 @@
 // external imports
 import * as React from 'react'
 import { View } from 'react-native-web'
-import { Text, BooleanState } from 'quark-web'
+import { BooleanState } from 'quark-web'
 // local imports
 import styles from './styles'
 

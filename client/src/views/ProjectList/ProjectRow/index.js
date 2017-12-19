@@ -5,7 +5,6 @@ import { View } from 'react-native-web'
 import { createFragmentContainer, graphql } from 'react-relay'
 import moment from 'moment'
 import { countBy } from 'lodash'
-import { BooleanState } from 'quark-web'
 import { Link } from 'react-router-dom'
 import { Title, Text } from 'quark-web'
 // local imports

@@ -1,6 +1,5 @@
 pragma solidity ^0.4.17;
 
-// local imports
 import "./Owned.sol";
 
 // Mortal adds a killswitch enabled only for the spawning user

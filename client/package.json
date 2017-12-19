@@ -65,6 +65,7 @@
         "react-sparklines": "^1.7.0",
         "relay-compiler": "^1.4.1",
         "tinycolor2": "^1.4.1",
+        "truffle-contract": "^3.0.1",
         "url-parse": "^1.2.0"
     },
     "prettier": {

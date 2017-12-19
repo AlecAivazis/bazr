@@ -4,6 +4,7 @@ import { mergeSchemas } from 'graphql-tools'
 import createGHSchema from './github'
 import createServerSchema from './server'
 import * as mutations from './mutations'
+import createFundMutation from './mutations/createFund'
 
 // the type extensions to link schema together
 const linkTypes = `
@@ -21,6 +22,15 @@ extend type User {
 
 extend type Repository {
     bazrProject: Project
+}
+
+
+input CreateClientFundInput {
+    name: String!
+}
+
+extend type Mutation {
+    createFund(input: CreateClientFundInput!): Fund!
 }
 `
 
@@ -80,6 +90,9 @@ export default async function createSchema(githubToken) {
                         )
                     }
                 }
+            },
+            Mutation: {
+                createFund: createFundMutation
             }
         })
     })
