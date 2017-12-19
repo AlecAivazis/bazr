@@ -1,14 +1,12 @@
-/server/server
-/server/contracts
 /testnet/geth
 /testnet/history
 /client/node_modules
 /client/schema.json
 /client/.env
-/client/build
 /server/node_modules
 /server/.env
 /server/dev.sqlite3
 /server/coverage
+/*/build
 __generated__
 .DS_Store
