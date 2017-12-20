@@ -8,8 +8,7 @@ import browserEnv from 'browser-env'
 browserEnv()
 
 async function build() {
-
-    const createSchema = require('../src/schema').default
+    const createSchema = require('../src/client').default
 
     // load the environment
     config()
@@ -18,7 +17,7 @@ async function build() {
     process.env.SERVER_ENDPOINT = 'http://localhost:4000/graphql'
 
     // build the schema we'll use in the client
-    const schema = await createSchema(process.env.GITHUB_CLIENT_TOKEN)
+    const schema = await createSchema(process.env.GITHUB_SCHEMA_CLIENT_TOKEN)
 
     // perform the introspection query
     const introspected = JSON.stringify(await graphql(schema, introspectionQuery), 2)

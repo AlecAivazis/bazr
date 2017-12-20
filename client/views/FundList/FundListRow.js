@@ -22,7 +22,12 @@ const FundListRow = ({ fund, last }: Props) => (
         </H2>
         <View style={styles.statsRow}>
             <View style={styles.starContainer}>
-                <Subtitle style={styles.stat}>Javascript &middot; more than 300</Subtitle>
+                <Subtitle style={styles.stat}>Javascript &middot; more than 100</Subtitle>
+                <Subtitle style={{ ...styles.stat, marginLeft: 2 }}>
+                    {' '}
+                    <IconStar />
+                </Subtitle>
+                <Subtitle style={{ ...styles.stat, marginLeft: 2 }}>&middot; less than 500</Subtitle>
                 <Subtitle style={{ ...styles.stat, marginLeft: 2 }}>
                     {' '}
                     <IconStar />
