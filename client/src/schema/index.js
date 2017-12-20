@@ -3,7 +3,8 @@ import { mergeSchemas } from 'graphql-tools'
 // local imports
 import createGHSchema from './github'
 import createServerSchema from './server'
-import * as mutations from './mutations'
+import blockchainSchema from './blockchain'
+import mutations from './mutations'
 import createFundMutation from './mutations/createFund'
 
 // the type extensions to link schema together
@@ -32,6 +33,10 @@ input CreateClientFundInput {
 extend type Mutation {
     createFund(input: CreateClientFundInput!): Fund!
 }
+
+extend type Fund {
+    contract: FundContract!
+}
 `
 
 // a factory for the api's schema
@@ -41,7 +46,7 @@ export default async function createSchema(githubToken) {
 
     // merge the two
     return mergeSchemas({
-        schemas: [...remoteSchemas, mutations.schema, linkTypes],
+        schemas: [...remoteSchemas, mutations, blockchainSchema, linkTypes],
         // prefer local types over remote ones
         onTypeConflict: (leftType, rightType) => leftType,
         // implement the links between types
@@ -88,6 +93,15 @@ export default async function createSchema(githubToken) {
                             context,
                             info
                         )
+                    }
+                }
+            },
+            Fund: {
+                contract: {
+                    fragment: 'fragment FundContract on Fund { address }',
+                    resolve: (parent, args, context, info) => {
+                        // return the repository designated by the ID
+                        return mergeInfo.delegate('query', 'fundContract', { address: parent.address }, context, info)
                     }
                 }
             },

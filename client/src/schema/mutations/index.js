@@ -4,7 +4,7 @@ import { makeExecutableSchema } from 'graphql-tools'
 import connectProject from './connectProject'
 import deleteProject from './deleteProject'
 
-export const schema = makeExecutableSchema({
+export default makeExecutableSchema({
     typeDefs: `
       type Query {
         bazrClientVersion: Int!

@@ -1,0 +1,247 @@
+{
+  "contractName": "Mortal",
+  "abi": [
+    {
+      "constant": false,
+      "inputs": [],
+      "name": "kill",
+      "outputs": [],
+      "payable": false,
+      "stateMutability": "nonpayable",
+      "type": "function"
+    }
+  ],
+  "bytecode": "0x6060604052336000806101000a81548173ffffffffffffffffffffffffffffffffffffffff021916908373ffffffffffffffffffffffffffffffffffffffff160217905550610116806100536000396000f300606060405260043610603f576000357c0100000000000000000000000000000000000000000000000000000000900463ffffffff16806341c0e1b5146044575b600080fd5b3415604e57600080fd5b60546056565b005b6000809054906101000a900473ffffffffffffffffffffffffffffffffffffffff1673ffffffffffffffffffffffffffffffffffffffff163373ffffffffffffffffffffffffffffffffffffffff1614151560b057600080fd5b6000809054906101000a900473ffffffffffffffffffffffffffffffffffffffff1673ffffffffffffffffffffffffffffffffffffffff16ff00a165627a7a723058209c3e5ece066307e61bad03c1321ab4f5844518d17756f461ff05c9ba5921aa630029",
+  "deployedBytecode": "0x606060405260043610603f576000357c0100000000000000000000000000000000000000000000000000000000900463ffffffff16806341c0e1b5146044575b600080fd5b3415604e57600080fd5b60546056565b005b6000809054906101000a900473ffffffffffffffffffffffffffffffffffffffff1673ffffffffffffffffffffffffffffffffffffffff163373ffffffffffffffffffffffffffffffffffffffff1614151560b057600080fd5b6000809054906101000a900473ffffffffffffffffffffffffffffffffffffffff1673ffffffffffffffffffffffffffffffffffffffff16ff00a165627a7a723058209c3e5ece066307e61bad03c1321ab4f5844518d17756f461ff05c9ba5921aa630029",
+  "sourceMap": "112:167:2:-;;;153:10:3;145:5;;:18;;;;;;;;;;;;;;;;;;112:167:2;;;;;;",
+  "deployedSourceMap": "112:167:2:-;;;;;;;;;;;;;;;;;;;;;;;;208:69;;;;;;;;;;;;;;;317:5:3;;;;;;;;;;;303:19;;:10;:19;;;295:28;;;;;;;;264:5:2;;;;;;;;;;;251:19;;",
+  "source": "pragma solidity ^0.4.17;\n\nimport \"./Owned.sol\";\n\n// Mortal adds a killswitch enabled only for the spawning user\ncontract Mortal is Owned {\n    // kill destroys the running contract (limited to the owner)\n    function kill() public onlyOwner {\n        selfdestruct(owner);\n    }\n}\n",
+  "sourcePath": "/Users/alecaivazis/dv/bazr/contracts/contracts/Mortal.sol",
+  "ast": {
+    "attributes": {
+      "absolutePath": "/Users/alecaivazis/dv/bazr/contracts/contracts/Mortal.sol",
+      "exportedSymbols": {
+        "Mortal": [
+          61
+        ]
+      }
+    },
+    "children": [
+      {
+        "attributes": {
+          "literals": [
+            "solidity",
+            "^",
+            "0.4",
+            ".17"
+          ]
+        },
+        "id": 47,
+        "name": "PragmaDirective",
+        "src": "0:24:2"
+      },
+      {
+        "attributes": {
+          "SourceUnit": 87,
+          "absolutePath": "/Users/alecaivazis/dv/bazr/contracts/contracts/Owned.sol",
+          "file": "./Owned.sol",
+          "scope": 62,
+          "symbolAliases": [
+            null
+          ],
+          "unitAlias": ""
+        },
+        "id": 48,
+        "name": "ImportDirective",
+        "src": "26:21:2"
+      },
+      {
+        "attributes": {
+          "contractDependencies": [
+            86
+          ],
+          "contractKind": "contract",
+          "documentation": null,
+          "fullyImplemented": true,
+          "linearizedBaseContracts": [
+            61,
+            86
+          ],
+          "name": "Mortal",
+          "scope": 62
+        },
+        "children": [
+          {
+            "attributes": {
+              "arguments": [
+                null
+              ]
+            },
+            "children": [
+              {
+                "attributes": {
+                  "contractScope": null,
+                  "name": "Owned",
+                  "referencedDeclaration": 86,
+                  "type": "contract Owned"
+                },
+                "id": 49,
+                "name": "UserDefinedTypeName",
+                "src": "131:5:2"
+              }
+            ],
+            "id": 50,
+            "name": "InheritanceSpecifier",
+            "src": "131:5:2"
+          },
+          {
+            "attributes": {
+              "constant": false,
+              "implemented": true,
+              "isConstructor": false,
+              "name": "kill",
+              "payable": false,
+              "scope": 61,
+              "stateMutability": "nonpayable",
+              "superFunction": null,
+              "visibility": "public"
+            },
+            "children": [
+              {
+                "attributes": {
+                  "parameters": [
+                    null
+                  ]
+                },
+                "children": [],
+                "id": 51,
+                "name": "ParameterList",
+                "src": "221:2:2"
+              },
+              {
+                "attributes": {
+                  "parameters": [
+                    null
+                  ]
+                },
+                "children": [],
+                "id": 54,
+                "name": "ParameterList",
+                "src": "241:0:2"
+              },
+              {
+                "attributes": {
+                  "arguments": [
+                    null
+                  ]
+                },
+                "children": [
+                  {
+                    "attributes": {
+                      "argumentTypes": null,
+                      "overloadedDeclarations": [
+                        null
+                      ],
+                      "referencedDeclaration": 85,
+                      "type": "modifier ()",
+                      "value": "onlyOwner"
+                    },
+                    "id": 52,
+                    "name": "Identifier",
+                    "src": "231:9:2"
+                  }
+                ],
+                "id": 53,
+                "name": "ModifierInvocation",
+                "src": "231:9:2"
+              },
+              {
+                "children": [
+                  {
+                    "children": [
+                      {
+                        "attributes": {
+                          "argumentTypes": null,
+                          "isConstant": false,
+                          "isLValue": false,
+                          "isPure": false,
+                          "isStructConstructorCall": false,
+                          "lValueRequested": false,
+                          "names": [
+                            null
+                          ],
+                          "type": "tuple()",
+                          "type_conversion": false
+                        },
+                        "children": [
+                          {
+                            "attributes": {
+                              "argumentTypes": [
+                                {
+                                  "typeIdentifier": "t_address",
+                                  "typeString": "address"
+                                }
+                              ],
+                              "overloadedDeclarations": [
+                                null
+                              ],
+                              "referencedDeclaration": 104,
+                              "type": "function (address)",
+                              "value": "selfdestruct"
+                            },
+                            "id": 55,
+                            "name": "Identifier",
+                            "src": "251:12:2"
+                          },
+                          {
+                            "attributes": {
+                              "argumentTypes": null,
+                              "overloadedDeclarations": [
+                                null
+                              ],
+                              "referencedDeclaration": 74,
+                              "type": "address",
+                              "value": "owner"
+                            },
+                            "id": 56,
+                            "name": "Identifier",
+                            "src": "264:5:2"
+                          }
+                        ],
+                        "id": 57,
+                        "name": "FunctionCall",
+                        "src": "251:19:2"
+                      }
+                    ],
+                    "id": 58,
+                    "name": "ExpressionStatement",
+                    "src": "251:19:2"
+                  }
+                ],
+                "id": 59,
+                "name": "Block",
+                "src": "241:36:2"
+              }
+            ],
+            "id": 60,
+            "name": "FunctionDefinition",
+            "src": "208:69:2"
+          }
+        ],
+        "id": 61,
+        "name": "ContractDefinition",
+        "src": "112:167:2"
+      }
+    ],
+    "id": 62,
+    "name": "SourceUnit",
+    "src": "0:280:2"
+  },
+  "compiler": {
+    "name": "solc",
+    "version": "0.4.18+commit.9cf6e910.Emscripten.clang"
+  },
+  "networks": {},
+  "schemaVersion": "1.0.1",
+  "updatedAt": "2017-12-20T01:26:50.984Z"
+}

@@ -3,10 +3,14 @@ import { config } from 'dotenv'
 import { graphql } from 'graphql'
 import { introspectionQuery } from 'graphql/utilities'
 import fs from 'fs'
+import browserEnv from 'browser-env'
 // local imports
-import createSchema from '../src/schema'
+browserEnv()
 
 async function build() {
+
+    const createSchema = require('../src/schema').default
+
     // load the environment
     config()
 
