@@ -10,6 +10,9 @@
         "relay": "relay-compiler --src ./client --schema schema.json",
         "relay:watch": "npm run relay -- --watch",
         "test": "jest --env=jsdom",
+        "test:coverage": "npm run test -- --coverage",
+        "test:coverage:report":
+            "npm run test:coverage && cat ./coverage/lcov.info | ./node_modules/coveralls/bin/coveralls.js",
         "test:watch": "npm run test -- --watch",
         "__internal__knex": "knex --knexfile server/database/knexfile.js",
         "db:migrate": "npm run __internal__knex -- migrate:latest",
