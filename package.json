@@ -3,13 +3,13 @@
     "version": "1.0.0",
     "description": "",
     "scripts": {
-        "test": "jest --env=jsdom",
         "client": "webpack-dev-server",
         "server": "babel-node server/index",
         "build:client": "webpack",
         "build:schema": "babel-node scripts/build-schema",
-        "relay": "relay-compiler --src ./src --schema schema.json",
+        "relay": "relay-compiler --src ./client --schema schema.json",
         "relay:watch": "npm run relay -- --watch",
+        "test": "jest --env=jsdom",
         "test:watch": "npm run test -- --watch",
         "__internal__knex": "knex --knexfile server/database/knexfile.js",
         "db:migrate": "npm run __internal__knex -- migrate:latest",
@@ -24,12 +24,8 @@
         "trailing-comma": true
     },
     "jest": {
-        "setupFiles": [
-            "<rootDir>/scripts/init-enzyme.js"
-        ],
-        "testMatch": [
-            "**/*test.js?(x)"
-        ]
+        "setupFiles": ["<rootDir>/scripts/init-enzyme.js"],
+        "testMatch": ["**/*test.js?(x)"]
     },
     "devDependencies": {
         "babel-cli": "^6.26.0",
