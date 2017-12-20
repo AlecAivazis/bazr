@@ -4,9 +4,12 @@ import { View } from 'react-native-web'
 import { Link } from 'react-router-dom'
 import { H1, PrimaryButton } from 'quark-web'
 import PropTypes from 'prop-types'
+import { graphql } from 'react-relay'
 // local imports
 import styles from './styles'
 import { createFund } from '../../mutations'
+import { QueryRenderer } from '../../components'
+import FundListRow from './FundListRow'
 
 const FundList = (_, { environment }) => (
     <React.Fragment>
@@ -18,6 +21,16 @@ const FundList = (_, { environment }) => (
                 </PrimaryButton>
             </Link>
         </View>
+        <QueryRenderer
+            query={graphql`
+                query FundListQuery {
+                    funds {
+                        ...FundListRow_fund
+                    }
+                }
+            `}
+            render={({ funds }) => funds.map((fund, i) => <FundListRow fund={fund} last={i === funds.length - 1} />)}
+        />
     </React.Fragment>
 )
 
