@@ -4,7 +4,5 @@ node_modules
 __generated__
 schema.json
 .DS_Store
-.cache/
-dist/
 dev.sqlite3
 coverage/
