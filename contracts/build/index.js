@@ -1,6 +1,4 @@
-// external imports
-import contract from 'truffle-contract'
 // local imports
 import FundArtifact from './Fund.json'
 
-export const Fund = contract(FundArtifact)
+export const Fund = window.web3.eth.contract(FundArtifact.abi)
