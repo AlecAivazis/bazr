@@ -9,11 +9,16 @@ const deployFund = name =>
             {
                 from: window.web3.eth.accounts[0]
             },
-            (err, { address, transactionHash }) => {
+            (err, data) => {
                 // make sure nothing went wrong
                 if (err) {
                     return reject(err)
                 }
+                // if the transaction was rejected
+                if (!data) {
+                    resolve()
+                }
+                const { address, transactionHash } = data
 
                 // when the contract doesn't have an address (normalizes: https://github.com/MetaMask/metamask-extension/issues/2426)
                 if (!err && !address) {

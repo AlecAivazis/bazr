@@ -16,9 +16,9 @@ export default makeExecutableSchema({
     `,
     resolvers: {
         FundContract: {
-            balance: contract =>
-                new Promise((resolve, reject) => {
-                    window.web3.eth.getBalance(contract.address, (err, balance) => {
+            balance: ({ address }) =>
+                new Promise((resolve, reject) =>
+                    window.web3.eth.getBalance(address, (err, balance) => {
                         // if something went wrong
                         if (err) {
                             return reject(err)
@@ -27,13 +27,11 @@ export default makeExecutableSchema({
                         // we're done compute the balance
                         return resolve(balance)
                     })
-                })
+                )
         },
         Query: {
             fundContract: (_, { address }) => {
                 // get the contract at the specified address
-                // const contract = Fund.at(address)
-
                 return {
                     address
                 }
