@@ -2,12 +2,17 @@
 import { graphql } from 'graphql'
 import { toGlobalId } from 'graphql-relay'
 // local imports
-import { initDb, cleanDb } from '../../database'
+import database, { migrateDb, cleanDb } from '../../database'
 import schema from '..'
 
 describe('API', () => {
     describe('User', () => {
-        beforeEach(initDb)
+        beforeEach(async () => {
+            await migrateDb()
+
+            // create some data to test with
+            await database('users').insert({ accountName: 'AlecAivazis' })
+        })
         afterEach(cleanDb)
 
         test('can find user by accountName', async () => {

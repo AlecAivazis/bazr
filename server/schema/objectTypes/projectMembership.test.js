@@ -1,13 +1,71 @@
 // external imports
 import { graphql } from 'graphql'
 import { toGlobalId } from 'graphql-relay'
+import moment from 'moment'
 // local imports
-import { initDb, cleanDb } from '../../database'
+import database, { migrateDb, cleanDb } from '../../database'
 import schema from '..'
 
 describe('API', () => {
     describe('Project', () => {
-        beforeEach(initDb)
+        beforeEach(async () => {
+            await migrateDb()
+
+            // create some users
+            await database.batchInsert('users', [{ accountName: 'AlecAivazis' }, { accountName: 'aivazis' }], 10)
+            // and some projects
+            await database('projects').insert({ repoID: 'AlecAivazis/survey' })
+            // join those members to the projects
+            await database('project_membership').insert({ projectId: 1, userId: 1 })
+            await database('project_membership').insert({ projectId: 1, userId: 2 })
+
+            // add some transactions for the membership
+            await database('transactions').insert([
+                {
+                    id: 1,
+                    created_at: moment()
+                        .utc()
+                        .format(),
+                    fund: 1,
+                    recipientId: 1,
+                    amount: 1,
+                    project: 1
+                },
+                {
+                    id: 2,
+                    created_at: moment()
+                        .subtract(1, 'day')
+                        .utc()
+                        .format(),
+                    fund: 1,
+                    recipientId: 1,
+                    amount: 2,
+                    project: 1
+                },
+                {
+                    id: 3,
+                    created_at: moment()
+                        .subtract(1, 'day')
+                        .utc()
+                        .format(),
+                    fund: 1,
+                    recipientId: 1,
+                    amount: 3,
+                    project: 1
+                },
+                {
+                    id: 4,
+                    created_at: moment()
+                        .subtract(3, 'day')
+                        .utc()
+                        .format(),
+                    fund: 1,
+                    recipientId: 2,
+                    amount: 4,
+                    project: 1
+                }
+            ])
+        })
         afterEach(cleanDb)
 
         test('can find the contributors for a project', async () => {
@@ -136,9 +194,10 @@ describe('API', () => {
             expect(result.data.node.contributors.edges).toBeTruthy()
 
             // make sure we computed the right total earned
-            expect(
-                result.data.node.contributors.edges.map(({ node }) => node.project.repoID)
-            ).toEqual(['AlecAivazis/survey', 'AlecAivazis/survey'])
+            expect(result.data.node.contributors.edges.map(({ node }) => node.project.repoID)).toEqual([
+                'AlecAivazis/survey',
+                'AlecAivazis/survey'
+            ])
         })
 
         test('can find the transactions associated with the membership', async () => {
@@ -176,9 +235,7 @@ describe('API', () => {
 
             // make sure we computed the right total earned
             expect(
-                result.data.node.contributors.edges[0].node.transactions.edges
-                    .map(({ node }) => node.amount)
-                    .sort()
+                result.data.node.contributors.edges[0].node.transactions.edges.map(({ node }) => node.amount).sort()
             ).toEqual([1, 2, 3])
         })
 

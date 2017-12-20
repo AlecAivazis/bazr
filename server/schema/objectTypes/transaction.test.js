@@ -2,12 +2,22 @@
 import { graphql } from 'graphql'
 import { toGlobalId } from 'graphql-relay'
 // local imports
-import { initDb, cleanDb } from '../../database'
+import database, { migrateDb, cleanDb } from '../../database'
 import schema from '..'
 
 describe('API', () => {
     describe('Transaction', () => {
-        beforeEach(initDb)
+        beforeEach(async () => {
+            await migrateDb()
+
+            // create data to test with
+            await Promise.all([
+                database('funds').insert({ name: 'fund1', address: 'asdf' }),
+                database('users').insert({ accountName: 'AlecAivazis' }),
+                database('projects').insert({ repoId: 'AlecAivazis/survey' })
+            ])
+            await database('transactions').insert({ recipientId: 1, fund: 1, project: 1, amount: 1 })
+        })
         afterEach(cleanDb)
 
         it('can find transaction by id', async () => {

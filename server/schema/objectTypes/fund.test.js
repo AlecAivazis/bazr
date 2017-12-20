@@ -2,12 +2,20 @@
 import { graphql } from 'graphql'
 import { toGlobalId } from 'graphql-relay'
 // local imports
-import { initDb, cleanDb } from '../../database'
+import database, { migrateDb, cleanDb } from '../../database'
 import schema from '..'
 
 describe('API', () => {
     describe('Fund', () => {
-        beforeEach(initDb)
+        beforeEach(async () => {
+            await migrateDb()
+
+            await database.batchInsert(
+                'funds',
+                [{ name: 'fund1', address: '123' }, { name: 'fund2', address: '234' }],
+                2
+            )
+        })
         afterEach(cleanDb)
 
         test('can find a fund by id', async () => {
@@ -28,7 +36,7 @@ describe('API', () => {
             // make sure nothing went wrong
             expect(result.errors).toBeUndefined()
             // make sure we got the right project
-            expect(result.data.node.name).toEqual("Bill Gate's fund")
+            expect(result.data.node.name).toEqual('fund1')
         })
 
         test('can find the list of funds registered in the network', async () => {

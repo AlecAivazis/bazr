@@ -2,12 +2,39 @@
 import { graphql } from 'graphql'
 import { toGlobalId } from 'graphql-relay'
 // local imports
-import { initDb, cleanDb } from '../../database'
+import database, { migrateDb, cleanDb } from '../../database'
 import schema from '..'
 
 describe('API', () => {
     describe('Project', () => {
-        beforeEach(initDb)
+        beforeEach(async () => {
+            await migrateDb()
+
+            // create data to test with
+            await Promise.all([
+                database('funds').insert({ name: 'fund1', address: 'asdf' }),
+                database('users').insert({ accountName: 'AlecAivazis' }),
+                database.batchInsert(
+                    'projects',
+                    [
+                        { repoId: 'AlecAivazis/survey' },
+                        { repoId: 'AlecAivazis/redux-responsive' },
+                        { repoId: 'AlecAivazis/feynman' }
+                    ],
+                    4
+                )
+            ])
+            await database.batchInsert(
+                'transactions',
+                [
+                    { recipientId: 1, fund: 1, project: 1, amount: 1 },
+                    { recipientId: 1, fund: 1, project: 1, amount: 2 },
+                    { recipientId: 1, fund: 1, project: 1, amount: 3 },
+                    { recipientId: 1, fund: 1, project: 1, amount: 4 }
+                ],
+                4
+            )
+        })
         afterEach(cleanDb)
 
         test('can retrieve list of projects', async () => {
@@ -33,11 +60,7 @@ describe('API', () => {
             // the projects we retrieved
             const projects = result.data.projects.edges.map(({ node: project }) => project)
             // the repoNames to look for
-            const repoNames = [
-                'AlecAivazis/survey',
-                'AlecAivazis/redux-responsive',
-                'AlecAivazis/feynman'
-            ]
+            const repoNames = ['AlecAivazis/survey', 'AlecAivazis/redux-responsive', 'AlecAivazis/feynman']
 
             for (const repoID of repoNames) {
                 // there should be one project around survey

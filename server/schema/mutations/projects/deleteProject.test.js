@@ -2,12 +2,12 @@
 import { graphql } from 'graphql'
 import { fromGlobalId } from 'graphql-relay'
 // local imports
-import database, { initDb, cleanDb } from '../../../database'
+import database, { migrateDb, cleanDb } from '../../../database'
 import schema from '../..'
 
 describe('API', () => {
     describe('Mutations', () => {
-        beforeEach(initDb)
+        beforeEach(migrateDb)
         afterEach(cleanDb)
 
         describe('Delete Project', () => {
