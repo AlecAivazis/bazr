@@ -6,3 +6,4 @@ schema.json
 .DS_Store
 dev.sqlite3
 coverage/
+contracts/build/
