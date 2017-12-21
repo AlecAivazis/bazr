@@ -14,8 +14,7 @@
         "relay:watch": "npm run relay -- --watch",
         "test": "jest --env=jsdom",
         "test:coverage": "npm run test -- --coverage",
-        "test:coverage:report":
-            "npm run test:coverage && cat ./coverage/lcov.info | ./node_modules/coveralls/bin/coveralls.js",
+        "test:coverage:report": "npm run test:coverage && cat ./coverage/lcov.info | ./node_modules/coveralls/bin/coveralls.js",
         "test:watch": "npm run test -- --watch",
         "__internal__knex": "knex --knexfile server/database/knexfile.js",
         "db:migrate": "npm run __internal__knex -- migrate:latest",
@@ -30,13 +29,18 @@
         "trailing-comma": true
     },
     "jest": {
-        "setupFiles": ["<rootDir>/scripts/init-enzyme.js"],
-        "testMatch": ["**/*test.js?(x)"]
+        "setupFiles": [
+            "<rootDir>/scripts/init-enzyme.js"
+        ],
+        "testMatch": [
+            "**/*test.js?(x)"
+        ]
     },
     "devDependencies": {
         "babel-cli": "^6.26.0",
         "babel-plugin-lodash": "^3.3.2",
         "babel-plugin-relay": "^1.4.1",
+        "babel-plugin-root-import": "^5.1.0",
         "babel-plugin-transform-define": "^1.3.0",
         "babel-preset-env": "^1.6.1",
         "babel-preset-react": "^6.24.1",

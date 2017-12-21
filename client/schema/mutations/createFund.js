@@ -1,6 +1,6 @@
 // grab the fund contract
-import { Fund } from '../../contracts'
-import { queryServer } from '../../utils'
+import { Fund } from '~/client/contracts'
+import { queryServer } from '~/client/utils'
 
 const deployFund = name =>
     new Promise((resolve, reject) => {

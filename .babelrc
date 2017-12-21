@@ -1,4 +1,4 @@
 {
     "presets": ["env", "stage-0", "react"],
-    "plugins": ["react-hot-loader/babel", "relay"]
+    "plugins": ["react-hot-loader/babel", "relay", "babel-plugin-root-import"]
 }
