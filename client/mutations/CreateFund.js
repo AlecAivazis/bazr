@@ -8,6 +8,7 @@ export default mutationFromQuery(graphql`
     mutation CreateFundMutation($name: String!) {
         createFund(name: $name) {
             id
+            address
         }
     }
 `)

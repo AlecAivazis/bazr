@@ -24,12 +24,15 @@ const FundList = (_, { environment }) => (
                     query={graphql`
                         query FundListQuery {
                             funds {
+                                address
                                 ...FundListRow_fund
                             }
                         }
                     `}
                     render={({ funds }) =>
-                        funds.map((fund, i) => <FundListRow fund={fund} last={i === funds.length - 1} />)
+                        funds.map((fund, i) => (
+                            <FundListRow fund={fund} key={fund.address} last={i === funds.length - 1} />
+                        ))
                     }
                 />
             </React.Fragment>
