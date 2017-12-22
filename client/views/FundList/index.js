@@ -18,9 +18,7 @@ const FundList = (_, { environment }) => (
                 <CreateFundOverlay visible={state} toggle={toggle} />
                 <View style={styles.header}>
                     <H1>My Funds</H1>
-                    <Link to="/funds/new" style={{ width: 160 }}>
-                        <PrimaryButton onClick={toggle}>Create a Fund</PrimaryButton>
-                    </Link>
+                    <PrimaryButton onClick={toggle}>Create a Fund</PrimaryButton>
                 </View>
                 <QueryRenderer
                     query={graphql`

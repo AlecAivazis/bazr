@@ -10,7 +10,7 @@ export default {
         display: 'flex',
         'flex-direction': 'column',
         'align-items': 'center',
-        'justify-content': 'center',
+        'justify-content': 'flex-start',
         'background-color': 'rgba(55, 55, 58, .67)'
     },
     content: {
@@ -19,6 +19,9 @@ export default {
         boxShadow,
         borderRadius: 3,
         padding: 30,
-        boxSizing: 'border-box'
+        marginTop: 150,
+        boxSizing: 'border-box',
+        display: 'flex',
+        flexDirection: 'column'
     }
 }

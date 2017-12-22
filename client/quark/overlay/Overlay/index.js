@@ -1,21 +1,23 @@
 // @flow
 // external imports
-import React from 'react'
+import * as React from 'react'
 import { Card, ClickAway } from 'quark-web'
+import { View } from 'react-native-web'
+import type { ViewPropTypes } from 'react-native-web'
 // local imports
 import { Portal } from '~/client/quark'
 import styles from './styles'
 
-const Overlay = ({ toggle, visible, ...unused }) =>
+type Props = {
+    toggle: () => void,
+    visible: boolean
+} & ViewPropTypes
+
+const Overlay = ({ toggle, visible, ...unused }: Props) =>
     visible ? (
         <Portal id="overlay" style={styles.container}>
-            <ClickAway onClick={toggle}>
-                <div style={styles.content}>
-                    <div>hello</div>
-                    <div>hello</div>
-                    <div>hello</div>
-                    <div>hello</div>
-                </div>
+            <ClickAway onClick={toggle} style={styles.content}>
+                <View {...unused} />
             </ClickAway>
         </Portal>
     ) : null

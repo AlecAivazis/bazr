@@ -27,7 +27,7 @@ extend type Repository {
 
 
 extend type Mutation {
-    createFund(input: String!): Fund!
+    createFund(name: String!): Fund!
 }
 
 extend type Fund {
