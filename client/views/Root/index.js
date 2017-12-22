@@ -4,6 +4,7 @@ import { App } from 'quark-web'
 import { Switch, Route, Redirect } from 'react-router-dom'
 import { View } from 'react-native-web'
 // local imports
+import './reset.css'
 import styles from './styles'
 import AppBar from './AppBar'
 import { ProjectList, ProjectDetails, FundList, Settings, Graphiql, ManageProjects } from '..'

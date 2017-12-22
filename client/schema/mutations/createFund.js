@@ -37,7 +37,7 @@ const deployFund = name =>
         )
     })
 
-export default async (_, { input: { name } }) => {
+export default async (_, { input: name }) => {
     // create the fund contract
     const address = await deployFund(name)
 

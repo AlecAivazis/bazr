@@ -46,11 +46,9 @@ export default makeExecutableSchema({
             name: 'BigNumber',
             serialize: value => value,
             parseValue: value => {
-                console.log(value)
                 return new BigNumber(value)
             },
             parseLiteral(ast) {
-                console.log(ast)
                 if (ast.kind === Kind.INT || ast.kind === Kind.STRING) {
                     return new BigNumber(ast.value)
                 }

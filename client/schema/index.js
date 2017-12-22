@@ -26,12 +26,8 @@ extend type Repository {
 }
 
 
-input CreateClientFundInput {
-    name: String!
-}
-
 extend type Mutation {
-    createFund(input: CreateClientFundInput!): Fund!
+    createFund(input: String!): Fund!
 }
 
 extend type Fund {

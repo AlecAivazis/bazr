@@ -3,7 +3,7 @@
 import * as React from 'react'
 import { Button, BooleanState } from 'quark-web'
 // local imports
-import { connectProject } from '../../mutations'
+import { connectProject } from '~/client/mutations'
 import { ConnectedIndicator } from './ManageProjectsRow'
 
 // the cta to connect the project to bazr
