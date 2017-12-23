@@ -5,6 +5,7 @@ import { View } from 'react-native-web'
 import { H1, Label, Text, SecondaryButton, PrimaryButton, Form } from 'quark-web'
 import { Overlay } from '~/client/quark'
 import PropTypes from 'prop-types'
+import { ConnectionHandler } from 'relay-runtime'
 // local imports
 import styles from './styles'
 import { createFund } from '~/client/mutations'
@@ -59,7 +60,7 @@ class CreateFundOverlay extends React.Component<Props, State> {
 
         try {
             // try to deploy a fund with the given name
-            var { createFund: fund } = await createFund({
+            var { createFund: { node: fund } } = await createFund({
                 environment,
                 variables: { name }
             })
@@ -101,7 +102,7 @@ class CreateFundOverlay extends React.Component<Props, State> {
                                 />
                             }
                         } else {
-                            ;<Finalize />
+                            ;<Finalize fund={this.state.fund} />
                         }
                     }
                 }

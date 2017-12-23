@@ -19,6 +19,7 @@ extend type BazrUser {
 
 extend type User {
     bazrUser: BazrUser
+    funds(first: Int, last:Int): FundConnection!
 }
 
 extend type Repository {
@@ -27,7 +28,7 @@ extend type Repository {
 
 
 extend type Mutation {
-    createFund(name: String!): Fund!
+    createFund(name: String!): FundEdge!
 }
 
 extend type Fund {
@@ -74,6 +75,13 @@ export default async function createSchema(githubToken) {
                     resolve: (parent, args, context, info) => {
                         // return the repository designated by the ID
                         return mergeInfo.delegate('query', 'bazrUser', { accountName: parent.login }, context, info)
+                    }
+                },
+                funds: {
+                    fragment: `fragment UserFunds on User { login }`,
+                    resolve: (parent, args, context, info) => {
+                        // return the repository designated by the ID
+                        return mergeInfo.delegate('query', 'funds', args, context, info)
                     }
                 }
             },

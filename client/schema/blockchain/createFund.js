@@ -1,4 +1,6 @@
-// grab the fund contract
+// external imports
+import { offsetToCursor } from 'graphql-relay'
+// local improts
 import { Fund } from '~/client/contracts'
 import { queryServer } from '~/client/utils'
 
@@ -54,8 +56,11 @@ export default async (_, { name }) => {
 
     // return the fund we just made
     return {
-        name,
-        address,
-        id
+        cursor: offsetToCursor(id),
+        node: {
+            name,
+            address,
+            id
+        }
     }
 }

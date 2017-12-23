@@ -7,8 +7,10 @@ import mutationFromQuery from './mutationFromQuery'
 export default mutationFromQuery(graphql`
     mutation CreateFundMutation($name: String!) {
         createFund(name: $name) {
-            id
-            address
+            node {
+                id
+                address
+            }
         }
     }
 `)
