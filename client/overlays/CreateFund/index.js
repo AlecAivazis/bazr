@@ -3,18 +3,26 @@
 import * as React from 'react'
 import { View } from 'react-native-web'
 import { H1, Label, Text, SecondaryButton, PrimaryButton, Form } from 'quark-web'
-import { Overlay, Input } from '~/client/quark'
+import { Overlay } from '~/client/quark'
 import PropTypes from 'prop-types'
 // local imports
 import styles from './styles'
-import { createFund, deposit, depositEther } from '~/client/mutations'
+import { createFund } from '~/client/mutations'
+import GetNameError from './GetNameError'
+import CollectDepositError from './CollectDepositError'
+import GetName from './GetName'
+import CollectDeposit from './CollectDeposit'
+import Finalize from './Finalize'
 
 type Props = {
     toggle: boolean
 }
 
 type State = {
-    step: 'getName' | 'collectDeposit' | 'completed'
+    step: 'getName' | 'collectDeposit' | 'completed',
+    error: boolean,
+    fund: ?{ [key: string]: string },
+    deposit: ?number
 }
 
 class CreateFundOverlay extends React.Component<Props, State> {
@@ -27,9 +35,23 @@ class CreateFundOverlay extends React.Component<Props, State> {
     componentWillReceiveProps(nextProps) {
         // if we are toggling
         if (nextProps.visible !== this.props.visible) {
-            this.setState({ step: 'getName' })
+            this.setState({ step: 'getName', error: false })
         }
     }
+
+    _next = () => {
+        const step = do {
+            if (this.state.step === 'getName') {
+                ;('collectDeposit')
+            } else {
+                ;('completed')
+            }
+        }
+
+        this.setState({ step, error: false })
+    }
+
+    _toggleError = () => this.setState(state => ({ error: !state.error }))
 
     _submit = ({ name, deposit }) => async () => {
         // grab the environment out of the context
@@ -41,93 +63,45 @@ class CreateFundOverlay extends React.Component<Props, State> {
                 environment,
                 variables: { name }
             })
-        } catch (errs) {
-            return console.error('error creating fund', errs[0])
+        } catch (error) {
+            this.setState({ error: true })
+            return console.error('error creating fund', error)
         }
 
         // make an initial deposit
         this.setState({
+            fund,
+            deposit,
             step: 'collectDeposit'
-        })
-
-        // deposit the designated amount to the new fund
-        try {
-            // try to deploy a fund with the given name
-            await depositEther({
-                environment,
-                input: {
-                    address: fund.address,
-                    amount: deposit
-                }
-            })
-        } catch (errs) {
-            return console.error('error depositing ether', errs, errs[0])
-        }
-
-        // we're done here
-        this.setState({
-            step: 'completed'
         })
     }
 
-    _getName = () => (
-        <Form
-            validate={{
-                name: val => ((val && val.length) > 0 ? null : 'name is required')
-            }}
-        >
-            {({ getValue, setValue, getError, hasErrors }) => (
-                <React.Fragment>
-                    <Label value="Name" style={styles.input} error={getError('name')}>
-                        <Input
-                            error={getError('name')}
-                            value={getValue('name')}
-                            onChange={name => setValue({ name })}
-                        />
-                    </Label>
-                    <Label value="Initial Deposit" style={styles.input} error={getError('name')}>
-                        <Input
-                            error={getError('deposit')}
-                            value={getValue('deposit')}
-                            onChange={deposit => setValue({ deposit })}
-                        />
-                    </Label>
-                    <View style={styles.footer}>
-                        <SecondaryButton onClick={this.props.toggle}>Cancel</SecondaryButton>
-                        <PrimaryButton
-                            style={styles.submitButton}
-                            disabled={hasErrors}
-                            onClick={this._submit({
-                                name: getValue('name'),
-                                deposit: getValue('deposit')
-                            })}
-                        >
-                            Deposit Ether
-                        </PrimaryButton>
-                    </View>
-                </React.Fragment>
-            )}
-        </Form>
-    )
-
-    _collectingDeposit = () => <Text>Collecting deposit...</Text>
-
-    _finished = () => <Text>finished!</Text>
-
-    render() {
+    render = () => {
         const { toggle, visible } = this.props
-
         return (
             <Overlay toggle={toggle} visible={visible}>
                 <H1 style={styles.header}>Create a Fund</H1>
                 {
                     do {
                         if (this.state.step === 'getName') {
-                            ;<this._getName />
+                            if (this.state.error) {
+                                ;<GetNameError toggle={this.props.toggle} toggleError={this._toggleError} />
+                            } else {
+                                ;<GetName toggle={this.props.toggle} submit={this._submit} />
+                            }
                         } else if (this.state.step === 'collectDeposit') {
-                            ;<this._collectingDeposit />
+                            if (this.state.error) {
+                                ;<CollectDepositError next={this._next} toggleError={this._toggleError} />
+                            } else {
+                                ;<CollectDeposit
+                                    next={this._next}
+                                    toggleError={this._toggleError}
+                                    fund={this.state.fund}
+                                    deposit={this.state.deposit}
+                                />
+                            }
                         } else {
-                            ;<this._finished />
+                            ;<Finalize />
                         }
                     }
                 }

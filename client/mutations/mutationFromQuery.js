@@ -23,6 +23,7 @@ export default (mutation: any) => ({
             mutation,
             variables: variables || { input },
             ...rest,
+            onError: reject,
             onCompleted: (data, errs) => {
                 // if there are errors
                 if (errs) {
