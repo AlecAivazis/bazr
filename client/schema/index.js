@@ -38,6 +38,15 @@ extend type Fund {
 extend type FundContract {
     fund: Fund
 }
+
+extend type ContractWithdrawl {
+    user: BazrUser
+    project: Project
+}
+
+extend type ContractDeposit {
+    user: BazrUser
+}
 `
 
 // a factory for the api's schema
@@ -118,6 +127,25 @@ export default async function createSchema(githubToken) {
                     fragment: `fragment FundContractFund on FundContract { address } `,
                     resolve: (parent, args, context, info) =>
                         mergeInfo.delegate('query', 'fund', { address: parent.address }, context, info)
+                }
+            },
+            ContractWithdrawl: {
+                user: {
+                    fragment: `fragment ContractWithdrawlUser on ContractWithdrawl { userAddress }`,
+                    resolve: (parent, args, context, info) =>
+                        mergeInfo.delegate('query', 'user', { login: parent.userAddress }, context, info)
+                },
+                project: {
+                    fragment: `fragment ContractWidthdrawlProject on ContractWithdrawl { projectName }`,
+                    resolve: (parent, args, context, info) =>
+                        mergeInfo.delegate('query', 'project', { name: parent.projectName }, context, info)
+                }
+            },
+            ContractDeposit: {
+                user: {
+                    fragment: `fragment ContractDepositUser on ContractDeposit { userAddress }`,
+                    resolve: (parent, args, context, info) =>
+                        mergeInfo.delegate('query', 'user', { address: parent.userAddress }, context, info)
                 }
             },
             Mutation: {

@@ -3,6 +3,9 @@ import { GraphQLScalarType } from 'graphql'
 import { makeExecutableSchema } from 'graphql-tools'
 import BigNumber from 'bignumber.js'
 import { Kind } from 'graphql/language'
+// local imports
+import { Fund } from '~/contracts'
+import { promisify } from '~/client/schema/utils'
 
 export default makeExecutableSchema({
     typeDefs: `
@@ -13,9 +16,23 @@ export default makeExecutableSchema({
             amount: BigNumber!
         }
 
+        type ContractDeposit {
+            userAddress: String!
+            amount: BigNumber!
+        }
+
+        type ContractWithdrawl {
+            userAddress: String!
+            projectName: String!
+            amount: BigNumber!
+        }
+
+        union ContractTransaction = ContractWithdrawl | ContractDeposit
+
         type FundContract {
             balance: BigNumber!
             address: String!
+            transactions: [ContractTransaction!]!
         }
 
         type Query {
@@ -28,25 +45,39 @@ export default makeExecutableSchema({
     `,
     resolvers: {
         FundContract: {
-            balance: ({ address }) =>
-                new Promise((resolve, reject) =>
-                    window.web3.eth.getBalance(address, (err, balance) => {
-                        // if something went wrong
-                        if (err) {
-                            return reject(err)
-                        }
+            balance: fund => promisify(window.web3.eth.getBalance, fund.address),
+            transactions: async fund => {
+                // grab the number of transactions associated with the fund
+                const numberOfTransactions = await promisify(fund.numberOfTransactions)
 
-                        // we're done compute the balance
-                        return resolve(balance)
-                    })
+                // look up the list of transactions in "parallel"
+                var transactions = await Promise.all(
+                    [...new Array(numberOfTransactions)].map(async (_, i) => promisify(fund.transaction, i))
                 )
+
+                // return the array encoded structs as objects of the relevant information
+                return transactions.map(([account, projectName, direction, amount, time]) => ({
+                    userAddress: account,
+                    projectName,
+                    direction: parseInt(direction.toString()),
+                    amount
+                }))
+            }
+        },
+        ContractTransaction: {
+            __resolveType: (obj, context, info) => {
+                switch (obj.direction) {
+                    case 0:
+                        return 'ContractDeposit'
+                    case 1:
+                        return 'ContractWithdrawl'
+                }
+            }
         },
         Query: {
             fundContract: (_, { address }) => {
                 // get the contract at the specified address
-                return {
-                    address
-                }
+                return Fund.at(address)
             }
         },
         Mutation: {

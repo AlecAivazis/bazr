@@ -16,7 +16,7 @@ contract Fund is KillableByServer {
         uint time; // the time that the transaction took place
     }
 
-    // the list of Deposits that this fund has recieved
+    // the list of Deposits that this fund has recieved (singular name is to accomodate auto generated methods by compiler)
     Transaction[] public transaction;
     // we can't use the automatically generated getters because we need the full list
     function numberOfTransactions() public view returns (uint256) {
