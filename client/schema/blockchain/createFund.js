@@ -8,22 +8,21 @@ const deployFund = name =>
     new Promise((resolve, reject) => {
         // deploy a fund using the clients eth integration
         Fund.new(
+            process.env.SERVER_BLOCKCHAIN_ADDRESS,
             {
                 from: window.web3.eth.accounts[0]
             },
-            (err, data) => {
+            (err, fund) => {
                 // make sure nothing went wrong
-                if (err) {
+                if (err || !fund) {
                     return reject(err)
                 }
-                // if the transaction was rejected
-                if (!data) {
-                    resolve()
-                }
-                const { address, transactionHash } = data
+
+                // grab the needed fund information
+                let { address, transactionHash } = fund
 
                 // when the contract doesn't have an address (normalizes: https://github.com/MetaMask/metamask-extension/issues/2426)
-                if (!err && !address) {
+                if (!address) {
                     // wait for the transaction receipt
                     window.web3.eth.getTransactionReceipt(transactionHash, (err, { contractAddress: address }) => {
                         // make sure nothing went wrong
