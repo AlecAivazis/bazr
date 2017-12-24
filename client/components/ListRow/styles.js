@@ -17,6 +17,7 @@ export default {
     },
     lastStyle: {
         ...container,
-        borderBottomWidth: 1
+        borderBottomWidth: 1,
+        marginBottom: 48
     }
 }
