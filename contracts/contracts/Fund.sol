@@ -16,6 +16,15 @@ contract Fund is KillableByServer {
         uint time; // the time that the transaction took place
     }
 
+    // an event to get notified of new deposits/withdrawls
+    event NewContractTransaction (
+        address account,
+        string project,
+        TransactionDirection direction,
+        uint amount,
+        uint time
+    );
+
     // the list of Deposits that this fund has recieved (singular name is to accomodate auto generated methods by compiler)
     Transaction[] public transaction;
     // we can't use the automatically generated getters because we need the full list
@@ -27,7 +36,7 @@ contract Fund is KillableByServer {
     function Fund(address _server) KillableByServer(_server) public {}
 
     // invoked when the fund recieves a deposit
-    function () public payable {
+    function deposit() public payable {
         // add a record of the transaction
         transaction.push(Transaction({
           account: msg.sender,
@@ -36,6 +45,14 @@ contract Fund is KillableByServer {
           time: now,
           direction: TransactionDirection.Deposit
         }));
+
+        NewContractTransaction(
+            msg.sender,
+            "",
+            TransactionDirection.Deposit,
+            msg.value,
+            now
+        );
     }
 
     // invoked by the server to transfer ether from the fund to the recipient

@@ -4,13 +4,14 @@ import { offsetToCursor } from 'graphql-relay'
 import { Fund } from '~/contracts'
 import { queryServer } from '~/client/schema/utils'
 
-const deployFund = name =>
+const deployFund = (name, deposit = 0) =>
     new Promise((resolve, reject) => {
         // deploy a fund using the clients eth integration
         Fund.new(
             process.env.SERVER_BLOCKCHAIN_ADDRESS,
             {
-                from: window.web3.eth.accounts[0]
+                from: window.web3.eth.accounts[0],
+                value: deposit
             },
             (err, fund) => {
                 // make sure nothing went wrong
@@ -38,9 +39,9 @@ const deployFund = name =>
         )
     })
 
-export default async (_, { name }) => {
+export default async (_, { input: { name, deposit } }) => {
     // create the fund contract
-    const address = await deployFund(name)
+    const address = await deployFund(name, deposit)
 
     // create the corresponding fund on the server
     const { CreateFund: { fund: { id } } } = await queryServer(`

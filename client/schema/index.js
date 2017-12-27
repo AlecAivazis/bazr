@@ -26,9 +26,13 @@ extend type Repository {
     bazrProject: Project
 }
 
+input CreateFundContractInput {
+    name: String!
+    deposit: BigNumber
+}
 
 extend type Mutation {
-    createFund(name: String!): FundEdge!
+    createFund(input: CreateFundContractInput!): FundEdge!
 }
 
 extend type Fund {

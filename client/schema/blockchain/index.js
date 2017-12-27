@@ -3,9 +3,23 @@ import { GraphQLScalarType } from 'graphql'
 import { makeExecutableSchema } from 'graphql-tools'
 import BigNumber from 'bignumber.js'
 import { Kind } from 'graphql/language'
+import { withFilter, PubSub } from 'graphql-subscriptions'
 // local imports
 import { Fund } from '~/contracts'
 import { promisify } from '~/client/schema/utils'
+
+// track if we are listening to a fund
+const watchingFund = {}
+const pubsub = new PubSub()
+
+const NEW_CONTRACT_TRANSACTION = 'new_contract_transaction'
+
+// function intervalFunc() {
+//     console.log('publishing')
+//     pubsub.publish(NEW_CONTRACT_TRANSACTION, {})
+// }
+
+// setInterval(intervalFunc, 1500)
 
 export default makeExecutableSchema({
     typeDefs: `
@@ -42,22 +56,31 @@ export default makeExecutableSchema({
         type Mutation {
             depositEther(input: DepositEtherInput!): Boolean!
         }
+
+        type Subscription {
+            fundTransaction(address: String!): ContractTransaction
+        }
     `,
     resolvers: {
         FundContract: {
             balance: fund => promisify(window.web3.eth.getBalance, fund.address),
             transactions: async fund => {
+                console.log(
+                    fund.numberOfTransactions(1, (err, data) => {
+                        console.log('hello', data.toNumber())
+                    })
+                )
                 // grab the number of transactions associated with the fund
-                const numberOfTransactions = await promisify(fund.numberOfTransactions)
+                const numberOfTransactions = (await promisify(fund.numberOfTransactions)).toNumber()
 
                 // look up the list of transactions in "parallel"
                 var transactions = await Promise.all(
                     [...new Array(numberOfTransactions)].map(async (_, i) => promisify(fund.transaction, i))
                 )
 
-                // return the array encoded structs as objects of the relevant information
-                return transactions.map(([account, projectName, direction, amount, time]) => ({
-                    userAddress: account,
+                // return the array encoded structs as objects with the relevant information
+                return transactions.map(([userAddress, projectName, direction, amount, time]) => ({
+                    userAddress,
                     projectName,
                     direction: parseInt(direction.toString()),
                     amount
@@ -81,29 +104,26 @@ export default makeExecutableSchema({
             }
         },
         Mutation: {
-            depositEther: (_, { input: { address: fundAddress, amount } }) =>
-                new Promise((resolve, reject) => {
-                    // the acount of the user
-                    const userAddress = window.web3.eth.accounts[0]
-                    // the amount we are sending in wei
-                    const transactionAmount = window.web3.toWei(amount, 'ether')
-
-                    // deposit the ether into the designated fund
-                    window.web3.eth.sendTransaction(
-                        {
-                            from: userAddress,
-                            to: fundAddress,
-                            value: transactionAmount
-                        },
-                        (err, data) => {
-                            if (err) {
-                                reject(err)
-                            } else {
-                                resolve(true)
-                            }
-                        }
-                    )
+            depositEther: async (_, { input: { address: fundAddress, amount } }) => {
+                // deposit the ether into the designated fund
+                await promisify(Fund.at(fundAddress).deposit, {
+                    from: window.web3.eth.accounts[0],
+                    value: window.web3.toWei(amount, 'ether')
                 })
+
+                return true
+            }
+        },
+        Subscription: {
+            fundTransaction: {
+                resolve: fundTransaction => {
+                    console.log('encountered new transaction', fundTransaction)
+                    return {
+                        fundTransaction
+                    }
+                },
+                subscribe: () => pubsub.asyncIterator(NEW_CONTRACT_TRANSACTION)
+            }
         },
         BigNumber: new GraphQLScalarType({
             name: 'BigNumber',

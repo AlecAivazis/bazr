@@ -9,11 +9,9 @@ contract('Fund', async accounts => {
         })
 
         // deposit 1 ether into the fund
-        await web3.eth.sendTransaction({
+        await fund.deposit({
             from: accounts[0],
-            to: fund.address,
-            value: web3.toWei(1, 'ether'),
-            gas: 3000000
+            value: web3.toWei(1, 'ether')
         })
 
         // make sure we added a transactions
@@ -39,11 +37,9 @@ contract('Fund', async accounts => {
         })
 
         // deposit 1 ether into the fund
-        await web3.eth.sendTransaction({
+        await fund.deposit({
             from: accounts[0],
-            to: fund.address,
-            value: amount,
-            gas: 3000000
+            value: amount
         })
 
         // track if we saw an error
@@ -72,11 +68,9 @@ contract('Fund', async accounts => {
         })
 
         // deposit 1 ether into the fund
-        await web3.eth.sendTransaction({
+        await fund.deposit({
             from: accounts[0],
-            to: fund.address,
-            value: amount,
-            gas: 3000000
+            value: amount
         })
 
         // and withdraw 1 ether into the fund
@@ -105,11 +99,9 @@ contract('Fund', async accounts => {
         })
 
         // deposit 1 ether into the fund
-        await web3.eth.sendTransaction({
+        await fund.deposit({
             from: accounts[0],
-            to: fund.address,
-            value: amount,
-            gas: 3000000
+            value: amount
         })
 
         // the current balance of the recipient
