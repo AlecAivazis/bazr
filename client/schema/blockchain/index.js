@@ -6,7 +6,7 @@ import { Kind } from 'graphql/language'
 import { withFilter, PubSub } from 'graphql-subscriptions'
 // local imports
 import { Fund } from '~/contracts'
-import { promisify } from '~/client/schema/utils'
+import { promisify, sleep } from '~/client/schema/utils'
 
 // track if we are listening to a fund
 const watchingFund = {}
@@ -20,10 +20,6 @@ const NEW_CONTRACT_TRANSACTION = 'new_contract_transaction'
 // }
 
 // setInterval(intervalFunc, 1500)
-
-function sleep(ms) {
-    return new Promise(resolve => setTimeout(resolve, ms))
-}
 
 export default makeExecutableSchema({
     typeDefs: `

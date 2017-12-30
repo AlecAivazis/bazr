@@ -25,8 +25,6 @@ export default async (req, res) => {
         })
     })
 
-    console.log(response)
-
     // grab the text of the response
     const body = await response.text()
 

@@ -15,4 +15,3 @@ web3.eth.setProvider(provider)
 export const FundArtifact = _FundArtifact
 export const Fund = new window.web3.eth.Contract(_FundArtifact.abi)
 Fund.setProvider(provider)
-console.log('set provider', provider)

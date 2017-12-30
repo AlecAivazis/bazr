@@ -17,6 +17,9 @@ const FundDetail = ({ match: { params: { address } } }, { environment }) => (
                     address
                     transactions {
                         __typename
+                        ... on ContractDeposit {
+                            amount
+                        }
                     }
                     fund {
                         name

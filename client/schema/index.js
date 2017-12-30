@@ -129,10 +129,8 @@ export default async function createSchema(githubToken) {
             FundContract: {
                 fund: {
                     fragment: `fragment FundContractFund on FundContract { address } `,
-                    resolve: (parent, args, context, info) => {
-                        console.log(parent)
-                        return mergeInfo.delegate('query', 'fund', { address: parent.address }, context, info)
-                    }
+                    resolve: (parent, args, context, info) =>
+                        mergeInfo.delegate('query', 'fund', { address: parent.address }, context, info)
                 }
             },
             ContractWithdrawl: {
