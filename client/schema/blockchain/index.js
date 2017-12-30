@@ -21,6 +21,10 @@ const NEW_CONTRACT_TRANSACTION = 'new_contract_transaction'
 
 // setInterval(intervalFunc, 1500)
 
+function sleep(ms) {
+    return new Promise(resolve => setTimeout(resolve, ms))
+}
+
 export default makeExecutableSchema({
     typeDefs: `
         scalar BigNumber
@@ -63,24 +67,20 @@ export default makeExecutableSchema({
     `,
     resolvers: {
         FundContract: {
-            balance: fund => promisify(window.web3.eth.getBalance, fund.address),
+            balance: fund => window.web3.eth.getBalance(fund.options.address),
+            address: fund => fund.options.address,
             transactions: async fund => {
-                console.log(
-                    fund.numberOfTransactions(1, (err, data) => {
-                        console.log('hello', data.toNumber())
-                    })
-                )
                 // grab the number of transactions associated with the fund
-                const numberOfTransactions = (await promisify(fund.numberOfTransactions)).toNumber()
+                const numberOfTransactions = await fund.methods.numberOfTransactions().call()
 
                 // look up the list of transactions in "parallel"
                 var transactions = await Promise.all(
-                    [...new Array(numberOfTransactions)].map(async (_, i) => promisify(fund.transaction, i))
+                    [...new Array(numberOfTransactions)].map((_, i) => fund.methods.transaction(i).call())
                 )
 
                 // return the array encoded structs as objects with the relevant information
-                return transactions.map(([userAddress, projectName, direction, amount, time]) => ({
-                    userAddress,
+                return transactions.map(({ account, projectName, direction, amount }) => ({
+                    userAddress: account,
                     projectName,
                     direction: parseInt(direction.toString()),
                     amount
@@ -99,25 +99,45 @@ export default makeExecutableSchema({
         },
         Query: {
             fundContract: (_, { address }) => {
+                // update the fund's address
+                const fund = Fund.clone()
+                fund.options.address = address
+                fund.setProvider(web3.eth.currentProvider)
                 // get the contract at the specified address
-                return Fund.at(address)
+                return fund
             }
         },
         Mutation: {
             depositEther: async (_, { input: { address: fundAddress, amount } }) => {
+                console.log('depositing ether in contract')
                 // deposit the ether into the designated fund
-                await promisify(Fund.at(fundAddress).deposit, {
+                const txHash = await promisify(Fund.at(fundAddress).deposit.sendTransaction, {
                     from: window.web3.eth.accounts[0],
                     value: window.web3.toWei(amount, 'ether')
                 })
 
+                // need to wait for transaction to be mined by watching the receipt
+                let receipt = null
+                while (!receipt) {
+                    try {
+                        receipt = await promisify(window.web3.eth.getTransactionReceipt, txHash)
+                    } catch (err) {
+                        await sleep(50)
+                    }
+                }
+
+                // make sure it was a success
+                if (receipt.state === 0) {
+                    throw new Error('Ethereum transaction failed for unknown reason.')
+                }
+
+                // we're done here
                 return true
             }
         },
         Subscription: {
             fundTransaction: {
                 resolve: fundTransaction => {
-                    console.log('encountered new transaction', fundTransaction)
                     return {
                         fundTransaction
                     }

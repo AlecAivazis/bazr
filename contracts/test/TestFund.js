@@ -15,10 +15,10 @@ contract('Fund', async accounts => {
         })
 
         // make sure we added a transactions
-        assert.equal(1, await fund.numberOfTransactions())
+        assert.equal(2, await fund.numberOfTransactions())
 
         // grab the data we care about from the transaction entry
-        const [address, projectName, direction, amount] = await fund.transaction(0)
+        const [address, projectName, direction, amount] = await fund.transaction(1)
 
         // make sure values are what we expect
         assert.equal(address, accounts[0])
@@ -77,10 +77,10 @@ contract('Fund', async accounts => {
         await fund.transferReward(accounts[1], 'TestProject', amount)
 
         // make sure we added a transactions
-        assert.equal(2, await fund.numberOfTransactions())
+        assert.equal(3, await fund.numberOfTransactions())
 
         // grab the data we care about from the transaction entry
-        const [address, projectName, direction, withdrawAmount] = await fund.transaction(1)
+        const [address, projectName, direction, withdrawAmount] = await fund.transaction(2)
 
         // make sure values are what we expect
         assert.equal(address, accounts[1])

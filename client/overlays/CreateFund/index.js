@@ -45,26 +45,26 @@ class CreateFundOverlay extends React.Component<Props, State> {
             // try to deploy a fund with the given name
             var { createFund: { node: fund } } = await createFund({
                 environment,
-                input: { name }
+                input: { name, deposit }
             })
         } catch (error) {
             return this.setState({ error })
         }
 
-        try {
-            // deposit the designated amount of ether in the contract
-            await depositEther({
-                environment,
-                input: {
-                    address: fund.address,
-                    amount: deposit
-                }
-            })
-        } catch (error) {
-            return this.setState({ error })
-        }
+        // try {
+        //     // deposit the designated amount of ether in the contract
+        //     await depositEther({
+        //         environment,
+        //         input: {
+        //             address: fund.address,
+        //             amount: deposit
+        //         }
+        //     })
+        // } catch (error) {
+        //     return this.setState({ error })
+        // }
 
-        this.props.router.push(`/funds/${fund.address}`)
+        this.props.history.push(`/funds/${fund.address}`)
     }
 
     _error = () => (

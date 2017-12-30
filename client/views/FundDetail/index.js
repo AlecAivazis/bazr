@@ -7,7 +7,7 @@ import PropTypes from 'prop-types'
 import { QueryRenderer } from '~/client/components'
 import { DepositEtherOverlay } from '~/client/overlays'
 import { promisify } from '~/client/schema/utils'
-import { Fund } from '~/contracts'
+import { Fund, FundArtifact } from '~/contracts'
 
 const FundDetail = ({ match: { params: { address } } }, { environment }) => (
     <QueryRenderer
@@ -15,6 +15,9 @@ const FundDetail = ({ match: { params: { address } } }, { environment }) => (
             query FundDetailQuery($address: String!) {
                 contract: fundContract(address: $address) {
                     address
+                    transactions {
+                        __typename
+                    }
                     fund {
                         name
                         ...DepositEtherOverlay_fund
@@ -23,37 +26,22 @@ const FundDetail = ({ match: { params: { address } } }, { environment }) => (
             }
         `}
         variables={{ address }}
-        render={({ contract }) => {
-            console.log(`listening for transactions on ${contract.address}`)
-            const fund = Fund.at(contract.address)
-            fund.NewContractTransaction({}, { fromBlock: 0, toBlock: 'latest' }).watch((err, e) => {
-                console.log(e)
-            })
-            //
-            ;(async () => {
-                const numTransactions = await promisify(fund.numberOfTransactions)
-                const zeroth = await promisify(fund.transaction, 0)
-
-                console.log('number of transactions', numTransactions.toNumber())
-                console.log('0th transaction', zeroth)
-            })()
-
-            return (
-                <BooleanState>
-                    {({ state, toggle }) => (
-                        <React.Fragment>
-                            <DepositEtherOverlay visible={state} toggle={toggle} fund={contract.fund} />
-                            <Flex direction="row" justifyContent="space-between">
-                                <H1>{contract.fund.name}</H1>
-                                <PrimaryButton disabled={!environment} onPress={toggle}>
-                                    Deposit Ether
-                                </PrimaryButton>
-                            </Flex>
-                        </React.Fragment>
-                    )}
-                </BooleanState>
-            )
-        }}
+        render={({ contract }) => (
+            <BooleanState>
+                {({ state, toggle }) => (
+                    <React.Fragment>
+                        <DepositEtherOverlay visible={state} toggle={toggle} fund={contract.fund} />
+                        {console.log(contract.transactions)}
+                        <Flex direction="row" justifyContent="space-between">
+                            <H1>{contract.fund.name}</H1>
+                            <PrimaryButton disabled={!environment} onPress={toggle}>
+                                Deposit Ether
+                            </PrimaryButton>
+                        </Flex>
+                    </React.Fragment>
+                )}
+            </BooleanState>
+        )}
     />
 )
 

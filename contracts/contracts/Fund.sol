@@ -33,44 +33,47 @@ contract Fund is KillableByServer {
     }
 
     // make sure we bubble up the constructors
-    function Fund(address _server) KillableByServer(_server) public {}
+    function Fund(address _server) KillableByServer(_server) public payable {
+        // register a deposit to the fund
+        _registerTransaction(TransactionDirection.Deposit, msg.sender, msg.value, "");
+    }
 
     // invoked when the fund recieves a deposit
     function deposit() public payable {
-        // add a record of the transaction
-        transaction.push(Transaction({
-          account: msg.sender,
-          projectName: "",
-          amount: msg.value,
-          time: now,
-          direction: TransactionDirection.Deposit
-        }));
-
-        NewContractTransaction(
-            msg.sender,
-            "",
-            TransactionDirection.Deposit,
-            msg.value,
-            now
-        );
+        // register a deposit to the fund
+        _registerTransaction(TransactionDirection.Deposit, msg.sender, msg.value, "");
     }
 
     // invoked by the server to transfer ether from the fund to the recipient
     // after they have provided proof of work
-    function transferReward(address recipient, string project, uint amount)
-        public
-        onlyTrusted
-    {
+    function transferReward(address recipient, string project, uint amount) public onlyTrusted {
         // transfer the designated amount to the recipient
         recipient.transfer(amount);
 
+        // withdraw from the fund and transfer it to the recipient
+        _registerTransaction(TransactionDirection.Withdraw, recipient, amount, project);
+    }
+
+    function _registerTransaction(TransactionDirection direction, address account, uint amount, string project ) private {
+        // the time of the transaction
+        uint time = now;
+
         // add a record of the transfer to the transaction history
         transaction.push(Transaction({
-          account: recipient,
+          account: account,
           projectName: project,
+          direction: direction,
           amount: amount,
-          time: now,
-          direction: TransactionDirection.Withdraw
+          time: time
         }));
+
+        // trigger the events
+        NewContractTransaction(
+            account,
+            project,
+            direction,
+            amount,
+            time
+        );
     }
 }

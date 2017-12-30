@@ -1,43 +1,37 @@
 // external imports
 import { offsetToCursor } from 'graphql-relay'
 // local improts
-import { Fund } from '~/contracts'
-import { queryServer } from '~/client/schema/utils'
+import { Fund, FundArtifact } from '~/contracts'
+import { queryServer, promisify } from '~/client/schema/utils'
 
-const deployFund = (name, deposit = 0) =>
-    new Promise((resolve, reject) => {
-        // deploy a fund using the clients eth integration
-        Fund.new(
-            process.env.SERVER_BLOCKCHAIN_ADDRESS,
-            {
-                from: window.web3.eth.accounts[0],
-                value: deposit
-            },
-            (err, fund) => {
-                // make sure nothing went wrong
-                if (err || !fund) {
-                    return reject(err)
-                }
+const deployFund = async (name, value = 0) => {
+    // grab the user's account
+    const [from] = await web3.eth.getAccounts()
 
-                // grab the needed fund information
-                let { address, transactionHash } = fund
+    // deploy a fund with the specified deposit and get the hash of the transaction
+    const txHash = await new Promise((resolve, reject) =>
+        Fund.deploy({
+            arguments: [process.env.SERVER_BLOCKCHAIN_ADDRESS],
+            data: FundArtifact.bytecode
+        })
+            .send({
+                from,
+                value: web3.utils.toWei(value.toString(), 'ether')
+            })
+            .on('transactionHash', resolve)
+            .on('error', reject)
+    )
 
-                // when the contract doesn't have an address (normalizes: https://github.com/MetaMask/metamask-extension/issues/2426)
-                if (!address) {
-                    // wait for the transaction receipt
-                    window.web3.eth.getTransactionReceipt(transactionHash, (err, { contractAddress: address }) => {
-                        // make sure nothing went wrong
-                        if (err) {
-                            return reject(err)
-                        }
+    console.log(txHash)
 
-                        // we're done here
-                        return resolve(address)
-                    })
-                }
-            }
-        )
-    })
+    // if something went wrong (the user cancelled for example)
+    if (!txHash) {
+        throw new Error('A silent error occured (no transaction hash was returned).')
+    }
+
+    // return the address
+    return txHash
+}
 
 export default async (_, { input: { name, deposit } }) => {
     // create the fund contract

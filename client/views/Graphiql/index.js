@@ -10,12 +10,12 @@ import './styles.css'
 
 let schema
 
-const graphQLFetcher = token => async graphQLParams => {
+const graphQLFetcher = token => async ({ query, variables }) => {
     if (!schema) {
         schema = await createSchema(token)
     }
 
-    return await graphql(schema, graphQLParams.query)
+    return await graphql(schema, query, null, null, variables)
 }
 
 export default ({ githubToken }) => (

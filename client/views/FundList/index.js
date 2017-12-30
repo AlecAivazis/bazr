@@ -40,13 +40,16 @@ const FundList = (_, { environment }) => (
                     render={({ viewer }) => (
                         <React.Fragment>
                             <CreateFundOverlay viewer={viewer} visible={state} toggle={toggle} />
-                            {viewer.funds.edges.map(({ node: fund }, i) => (
-                                <FundListRow
-                                    fund={fund}
-                                    key={fund.address}
-                                    last={i === viewer.funds.edges.length - 1}
-                                />
-                            ))}
+                            {viewer.funds.edges.map(
+                                ({ node: fund }, i) =>
+                                    fund && (
+                                        <FundListRow
+                                            fund={fund}
+                                            key={fund.address}
+                                            last={i === viewer.funds.edges.length - 1}
+                                        />
+                                    )
+                            )}
                         </React.Fragment>
                     )}
                 />

@@ -15,8 +15,10 @@
         "relay:watch": "npm run relay -- --watch",
         "test": "jest",
         "test:coverage": "npm run test -- --coverage",
-        "test:coverage:report": "npm run test:coverage && cat ./coverage/lcov.info | ./node_modules/coveralls/bin/coveralls.js",
+        "test:coverage:report":
+            "npm run test:coverage && cat ./coverage/lcov.info | ./node_modules/coveralls/bin/coveralls.js",
         "test:watch": "npm run test -- --watch",
+        "mist": "open -a /Applications/Mist.app --args --rpc http://localhost:8545",
         "__internal__knex": "knex --knexfile server/database/knexfile.js",
         "db:migrate": "npm run __internal__knex -- migrate:latest",
         "db:seed": "npm run __internal__knex -- seed:run",
@@ -30,12 +32,8 @@
         "trailing-comma": true
     },
     "jest": {
-        "setupFiles": [
-            "<rootDir>/scripts/init-enzyme.js"
-        ],
-        "testMatch": [
-            "**/*test.js?(x)"
-        ]
+        "setupFiles": ["<rootDir>/scripts/init-enzyme.js"],
+        "testMatch": ["**/*test.js?(x)"]
     },
     "devDependencies": {
         "babel-cli": "^6.26.0",
@@ -68,6 +66,7 @@
         "browser-env": "^3.2.4",
         "color": "^2.0.1",
         "dotenv": "^4.0.0",
+        "ethjs": "^0.3.1",
         "express": "^4.16.2",
         "graphiql": "^0.11.10",
         "graphql": "^0.12.3",
@@ -94,6 +93,7 @@
         "sqlite": "^2.8.0",
         "subscriptions-transport-ws": "^0.9.4",
         "tinycolor2": "^1.4.1",
-        "url-parse": "^1.2.0"
+        "url-parse": "^1.2.0",
+        "web3": "^1.0.0-beta.27"
     }
 }
