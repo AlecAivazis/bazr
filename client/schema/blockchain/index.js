@@ -4,6 +4,7 @@ import { makeExecutableSchema } from 'graphql-tools'
 import BigNumber from 'bignumber.js'
 import { Kind } from 'graphql/language'
 import { withFilter, PubSub } from 'graphql-subscriptions'
+import moment from 'moment'
 // local imports
 import { Fund } from '~/contracts'
 import { promisify, sleep } from '~/client/schema/utils'
@@ -24,6 +25,7 @@ const NEW_CONTRACT_TRANSACTION = 'new_contract_transaction'
 export default makeExecutableSchema({
     typeDefs: `
         scalar BigNumber
+        scalar DateTime
 
         input DepositEtherInput {
             address: String!
@@ -33,12 +35,14 @@ export default makeExecutableSchema({
         type ContractDeposit {
             userAddress: String!
             amount: BigNumber!
+            time: DateTime!
         }
 
         type ContractWithdrawl {
             userAddress: String!
             projectName: String!
             amount: BigNumber!
+            time: DateTime!
         }
 
         union ContractTransaction = ContractWithdrawl | ContractDeposit
@@ -75,11 +79,12 @@ export default makeExecutableSchema({
                 )
 
                 // return the array encoded structs as objects with the relevant information
-                return transactions.map(({ account, projectName, direction, amount }) => ({
+                return transactions.map(({ account, projectName, direction, amount, time }) => ({
                     userAddress: account,
                     projectName,
                     direction: parseInt(direction.toString()),
-                    amount
+                    amount,
+                    time
                 }))
             }
         },
@@ -150,6 +155,18 @@ export default makeExecutableSchema({
             parseLiteral(ast) {
                 if (ast.kind === Kind.INT || ast.kind === Kind.STRING) {
                     return new BigNumber(ast.value)
+                }
+
+                return null
+            }
+        }),
+        DateTime: new GraphQLScalarType({
+            name: 'DateTime',
+            serialize: value => value,
+            parseValue: value => moment.unix(value),
+            parseLiteral(ast) {
+                if (ast.kind === Kind.INT || ast.kind === Kind.STRING) {
+                    return parseInt(ast.value)
                 }
 
                 return null

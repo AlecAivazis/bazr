@@ -149,7 +149,7 @@ export default async function createSchema(githubToken) {
                 user: {
                     fragment: `fragment ContractDepositUser on ContractDeposit { userAddress }`,
                     resolve: (parent, args, context, info) =>
-                        mergeInfo.delegate('query', 'user', { address: parent.userAddress }, context, info)
+                        mergeInfo.delegate('query', 'bazrUser', { address: parent.userAddress }, context, info)
                 }
             },
             Mutation: {
