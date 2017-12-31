@@ -5,6 +5,7 @@ export default {
         marginBottom: 52
     },
     infoText: {
-        color: grey4
+        color: grey4,
+        fontSize: 14
     }
 }

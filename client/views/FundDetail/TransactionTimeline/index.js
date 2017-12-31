@@ -5,7 +5,7 @@ import { Flex, Text } from 'quark-web'
 import moment from 'moment'
 import BigNumber from 'bignumber.js'
 // local imports
-import { Timeseries } from '~/client/components'
+import { Timeseries, Chart } from '~/client/components'
 
 const TransactionTimeline = ({ contract }) => {
     // the timeline shows an aggregation of amount per unit time
@@ -38,7 +38,11 @@ const TransactionTimeline = ({ contract }) => {
     )
 
     // render the timeline
-    return <Timeseries data={data} style={{ height: 200 }} />
+    return (
+        <Chart style={{ height: 200 }}>
+            <Timeseries data={data} />
+        </Chart>
+    )
 }
 
 export default createFragmentContainer(
