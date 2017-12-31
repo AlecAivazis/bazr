@@ -9,38 +9,30 @@ import { Timeseries, Chart, WeekAxis } from '~/client/components'
 
 const TransactionTimeline = ({ contract, style }) => {
     // the timeline shows an aggregation of amount per unit time
-    const data = []
-    // the current total
-    let total = BigNumber(0)
+    const data = contract.transactions.map(({ time, balance, ...rest }) => ({
+        ...rest,
+        time: moment.unix(time),
+        value: BigNumber(web3.utils.fromWei(balance, 'ether'))
+    }))
 
-    // for each transactions
-    for (const { time, amount } of contract.transactions) {
-        // add the amount to the running total
-        total = total.add(web3.utils.fromWei(amount.toString(), 'ether'))
-
-        // add an entry to timeline data
-        data.push({
-            time: moment.unix(time),
-            value: total
-        })
-    }
-
-    // add some test data
-    data.unshift(
-        {
-            value: data[0].value.add('0.05').minus('0.02'),
-            time: data[0].time.clone().subtract(4, 'day')
-        },
-        {
-            value: data[0].value.add('0.05'),
-            time: data[0].time.clone().subtract(1, 'day')
+    // compute the initial value
+    const initialValue = do {
+        const amount = web3.utils.fromWei(data[0].amount, 'ether')
+        // if the first transaction was a deposit
+        if (data[0].__typename === 'ContractDeposit') {
+            // the balance before the transaction is less than its current value
+            data[0].value.minus(amount)
+            // the transaction was a withdrawl
+        } else {
+            // the balance before the transaction is great than its current value
+            data[0].value.plus(amount)
         }
-    )
+    }
 
     // render the timeline
     return (
         <Chart style={style}>
-            <Timeseries initialValue={BigNumber('0')} data={data} />
+            <Timeseries initialValue={initialValue} data={data} />
             <WeekAxis />
         </Chart>
     )
@@ -53,12 +45,14 @@ export default createFragmentContainer(
             transactions {
                 __typename
                 ... on ContractDeposit {
-                    amount
+                    balance
                     time
+                    amount
                 }
                 ... on ContractWithdrawl {
-                    amount
+                    balance
                     time
+                    amount
                 }
             }
         }

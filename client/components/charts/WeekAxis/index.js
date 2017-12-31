@@ -43,7 +43,7 @@ const WeeklyAxis = (_, { height, width }) => {
 
                 // render the label for a single day (offset from today)
                 return (
-                    <React.Fragment>
+                    <React.Fragment key={label}>
                         <path d={`M ${fromNow}, 0 L ${fromNow},${height - 10}`} stroke={grey3} />
                         <text
                             textAnchor="start"

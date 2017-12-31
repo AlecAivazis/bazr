@@ -31,6 +31,11 @@ const Timeseries = ({ initialValue, data: rawData }: Props, { height, width }) =
         ...point,
         time: point.time.unix()
     }))
+    // add the point to provide continuity with the initial value
+    data.unshift({
+        value: initialValue,
+        time: beginningOfWeek.unix()
+    })
 
     // base the scaling off of the user's intended data
 
@@ -51,12 +56,6 @@ const Timeseries = ({ initialValue, data: rawData }: Props, { height, width }) =
             x: width - point.x,
             y: height - point.y
         }))
-
-    // add a point at the initial value
-    data.unshift({
-        x: 0,
-        y: height - initialValue.toNumber()
-    })
 
     // add the points that make rectangles
     data = flatMap(data, (point, i) => (i === 0 ? point : [{ ...data[i - 1], x: point.x }, point]))

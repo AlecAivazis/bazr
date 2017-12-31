@@ -3,6 +3,8 @@ const Fund = artifacts.require('Fund')
 
 contract('Fund', async accounts => {
     it('depositing funds should add a transaction record', async () => {
+        const value = web3.toWei(1, 'ether')
+
         // create a new fund that we own
         const fund = await Fund.new(accounts[0], {
             from: accounts[0]
@@ -11,20 +13,21 @@ contract('Fund', async accounts => {
         // deposit 1 ether into the fund
         await fund.deposit({
             from: accounts[0],
-            value: web3.toWei(1, 'ether')
+            value
         })
 
         // make sure we added a transactions
         assert.equal(2, await fund.numberOfTransactions())
 
         // grab the data we care about from the transaction entry
-        const [address, projectName, direction, amount] = await fund.transaction(1)
+        const [address, projectName, direction, amount, _, balance] = await fund.transaction(1)
 
         // make sure values are what we expect
         assert.equal(address, accounts[0])
         assert.equal(direction, 0) // enums are zero-indexed and deposit is first
         assert.equal(projectName, '')
         assert.equal(amount, web3.toWei(1, 'ether').toString())
+        assert.equal(balance, value)
     })
 
     it('prevents withdraws specified by an untrusted account', async () => {
@@ -80,13 +83,14 @@ contract('Fund', async accounts => {
         assert.equal(3, await fund.numberOfTransactions())
 
         // grab the data we care about from the transaction entry
-        const [address, projectName, direction, withdrawAmount] = await fund.transaction(2)
+        const [account, project, direction, value, _, balance] = await fund.transaction(2)
 
         // make sure values are what we expect
-        assert.equal(address, accounts[1])
+        assert.equal(account, accounts[1])
         assert.equal(direction, 1) // enums are zero-indexed and deposit is first
-        assert.equal(projectName, 'TestProject')
-        assert.equal(withdrawAmount, amount)
+        assert.equal(project, 'TestProject')
+        assert.equal(amount, value)
+        assert.equal(balance, 0)
     })
 
     it('withdrawing funds transfers ether to recipient', async () => {

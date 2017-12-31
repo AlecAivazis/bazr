@@ -35,6 +35,7 @@ export default makeExecutableSchema({
         type ContractDeposit {
             userAddress: String!
             amount: BigNumber!
+            balance: BigNumber!
             time: DateTime!
         }
 
@@ -42,6 +43,7 @@ export default makeExecutableSchema({
             userAddress: String!
             projectName: String!
             amount: BigNumber!
+            balance: BigNumber!
             time: DateTime!
         }
 
@@ -79,11 +81,12 @@ export default makeExecutableSchema({
                 )
 
                 // return the array encoded structs as objects with the relevant information
-                return transactions.map(({ account, projectName, direction, amount, time }) => ({
+                return transactions.map(({ account, projectName, direction, amount, time, balance }) => ({
                     userAddress: account,
                     projectName,
                     direction: parseInt(direction.toString()),
                     amount,
+                    balance,
                     time
                 }))
             }

@@ -56,6 +56,7 @@ contract Fund is KillableByServer {
         _registerTransaction(TransactionDirection.Withdraw, recipient, amount, project);
     }
 
+    // QUESTION: do I need to always pass `msg.value`? Is it "global" to the request or function call?
     function _registerTransaction(TransactionDirection direction, address account, uint amount, string project ) private {
         // the time of the transaction
         uint time = now;
