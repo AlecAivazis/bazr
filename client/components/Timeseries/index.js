@@ -14,11 +14,10 @@ type TimeseriesDataPoint = {
 
 type Props = {
     data: TimeseriesDataPoint[],
-    mapValue: BigNumber => BigNumber,
     style: { [key: string]: any }
 }
 
-const Timeseries = ({ data: rawData, mapValue = val => val, style }: Props) => (
+const Timeseries = ({ data: rawData, style }: Props) => (
     <Measure>
         {({ measureRef, height, width }) => {
             // if we haven't measured anything yet
@@ -27,44 +26,50 @@ const Timeseries = ({ data: rawData, mapValue = val => val, style }: Props) => (
                 return <svg style={{ ...styles.container, ...style }} ref={measureRef} />
             }
 
-            // transform the data to fit the graph
+            // transform the data to useful values
             let data = rawData.map(point => ({
-                // apply the initial transforms defined the user (they're not aware of our placement algorithm so they come first)
-                value: mapValue(point.value, point.time),
+                ...point,
                 time: point.time.unix()
             }))
 
-            // the horizontal scale of the timeseries (pixels per unit time)
             // base the scaling off of the user's intended data
+
+            // the horizontal scale of the timeseries (pixels per unit time)
             const horizontalScale = width / (data[data.length - 1].time - data[0].time)
+            // the vertical scaling (pixels per ether)
             const verticalScale = (height - 20) / Math.max(...data.map(point => point.value))
 
-            // first thing to do is shift the timeline and convert to x/y coordinates
             data = data
+                // first thing to do is shift the timeline and convert to x/y coordinates
                 .map((point, i) => ({
+                    ...point,
                     y: point.value,
                     x: point.time - data[0].time
                 }))
                 // scale the data points appropriately
                 .map((point, i) => ({
+                    ...point,
                     y: verticalScale * point.y,
                     // make sure it starts at the far left, otherwise scale it appropriately
                     x: horizontalScale * point.x
                 }))
+
+            // compute the ultima so the gradient can be placed well
+            const maxY = Math.max(...data.map(({ y }) => y))
+            const minY = Math.min(...data.map(({ y }) => y))
 
             // the global transform puts 0,0 in the lower left corner
             return (
                 <svg style={{ ...styles.container, ...style }} ref={measureRef} transform="scale(1,-1)">
                     <defs>
                         <linearGradient id="timeseries_fill" x1="0" x2="0" y1="0" y2="1">
-                            <stop offset={0} stopColor="white" stopOpacity={0} />
+                            <stop offset={minY / maxY - 0.2} stopColor="white" stopOpacity={0} />
                             <stop offset={0.9} stopColor="#5602FF" stopOpacity={0.13} />
                         </linearGradient>
                     </defs>
                     {/* wait for the size to be calculated first */}
                     {width !== -1 && (
                         <React.Fragment>
-                            {/* the actual line */}
                             <path
                                 d={data.map((point, i) => `${i === 0 ? 'M' : 'L'} ${point.x} ${point.y}`).join(' ')}
                                 stroke="#BFB5F2"

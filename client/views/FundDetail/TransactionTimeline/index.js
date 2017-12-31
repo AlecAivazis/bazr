@@ -9,35 +9,36 @@ import { Timeseries } from '~/client/components'
 
 const TransactionTimeline = ({ contract }) => {
     // the timeline shows an aggregation of amount per unit time
-    const timelineData = []
+    const data = []
     // the current total
     let total = BigNumber(0)
 
     // for each transactions
     for (const { time, amount } of contract.transactions) {
         // add the amount to the running total
-        total = total.add(amount)
+        total = total.add(web3.utils.fromWei(amount.toString(), 'ether'))
+
         // add an entry to timeline data
-        timelineData.push({
+        data.push({
             time: moment.unix(time),
-            value: BigNumber(web3.utils.fromWei(total.toString(), 'ether'))
+            value: total
         })
     }
 
-    timelineData.push(
+    // add some test data
+    data.push(
         {
-            value: timelineData[0].value.add('0.05'),
-            time: timelineData[0].time.clone().add(1, 'day')
+            value: data[0].value.add('0.05'),
+            time: data[0].time.clone().add(1, 'day')
         },
         {
-            value: timelineData[0].value.add('0.06'),
-            time: timelineData[0].time.clone().add(4, 'day')
+            value: data[0].value.add('0.05').minus('0.02'),
+            time: data[0].time.clone().add(4, 'day')
         }
     )
 
-    console.log(timelineData)
-
-    return <Timeseries data={timelineData} style={{ height: 200 }} />
+    // render the timeline
+    return <Timeseries data={data} style={{ height: 200 }} />
 }
 
 export default createFragmentContainer(

@@ -1,20 +1,23 @@
 // external imports
 import React from 'react'
 import { graphql } from 'react-relay'
-import { H1, Flex, PrimaryButton, BooleanState } from 'quark-web'
+import { H1, Flex, FlexRow, PrimaryButton, BooleanState, Text } from 'quark-web'
 import PropTypes from 'prop-types'
+import web3 from 'web3'
 // local imports
 import { QueryRenderer } from '~/client/components'
 import { DepositEtherOverlay } from '~/client/overlays'
 import { promisify } from '~/client/schema/utils'
 import Timeline from './TransactionTimeline'
 import FundedProjects from './ContractFundedProjects'
+import styles from './styles'
 
 const FundDetail = ({ match: { params: { address } } }, { environment }) => (
     <QueryRenderer
         query={graphql`
             query FundDetailQuery($address: String!) {
                 contract: fundContract(address: $address) {
+                    balance
                     fund {
                         name
                         ...DepositEtherOverlay_fund
@@ -36,6 +39,11 @@ const FundDetail = ({ match: { params: { address } } }, { environment }) => (
                                 Deposit Ether
                             </PrimaryButton>
                         </Flex>
+                        <FlexRow justifyContent="flex-start" style={styles.info}>
+                            <Text style={styles.infoText}>
+                                Current Balance: {web3.utils.fromWei(contract.balance, 'ether')} ether
+                            </Text>
+                        </FlexRow>
                         <Timeline contract={contract} />
                         <FundedProjects contract={contract} />
                     </React.Fragment>
