@@ -39,7 +39,7 @@ export default ({ children, style }) => (
             }
 
             return (
-                <svg style={{ ...styles.container, ...style }} ref={measureRef} transform="scale(1,-1)">
+                <svg style={{ ...styles.container, ...style }} ref={measureRef}>
                     <ChartContext height={height} width={width}>
                         {children}
                     </ChartContext>

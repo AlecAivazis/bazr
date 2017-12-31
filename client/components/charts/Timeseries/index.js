@@ -32,18 +32,15 @@ const Timeseries = ({ data: rawData }: Props, { height, width }) => {
     const verticalScale = (height - 20) / Math.max(...data.map(point => point.value))
 
     data = data
-        // first thing to do is shift the timeline and convert to x/y coordinates
+        // transform the data to fit the boundary of the chart
         .map((point, i) => ({
             ...point,
-            y: point.value,
-            x: point.time - data[0].time
+            y: verticalScale * point.value,
+            x: horizontalScale * (point.time - data[0].time)
         }))
-        // scale the data points appropriately
-        .map((point, i) => ({
+        .map(point => ({
             ...point,
-            y: verticalScale * point.y,
-            // make sure it starts at the far left, otherwise scale it appropriately
-            x: horizontalScale * point.x
+            y: height - point.y
         }))
 
     // compute the ultima so the gradient can be placed well
@@ -55,8 +52,8 @@ const Timeseries = ({ data: rawData }: Props, { height, width }) => {
         <React.Fragment>
             <defs>
                 <linearGradient id="timeseries_fill" x1="0" x2="0" y1="0" y2="1">
-                    <stop offset={minY / maxY - 0.2} stopColor="white" stopOpacity={0} />
-                    <stop offset={0.9} stopColor="#5602FF" stopOpacity={0.13} />
+                    <stop offset={minY / maxY - 0.2} stopColor="#5602FF" stopOpacity={0.13} />
+                    <stop offset={0.9} stopColor="white" stopOpacity={0} />
                 </linearGradient>
             </defs>
             <path
@@ -67,7 +64,9 @@ const Timeseries = ({ data: rawData }: Props, { height, width }) => {
             />
             {/* the gradient filling below the line */}
             <polygon
-                points={`${data[data.length - 1].x},0 0,0 ${data.map(point => `${point.x},${point.y}`).join(' ')}`}
+                points={`${data.map(point => `${point.x},${point.y}`).join(' ')} ${
+                    data[data.length - 1].x
+                },${height} 0,${height} `}
                 fill="url(#timeseries_fill)"
             />
         </React.Fragment>
