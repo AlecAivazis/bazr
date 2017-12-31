@@ -14,6 +14,7 @@ contract Fund is KillableByServer {
         TransactionDirection direction; // wether the user put money into the fund or took it out
         uint amount; // the amount of ether moved by the transaction
         uint time; // the time that the transaction took place
+        uint balance; // the balance of the contract after the transaction
     }
 
     // an event to get notified of new deposits/withdrawls
@@ -22,7 +23,8 @@ contract Fund is KillableByServer {
         string project,
         TransactionDirection direction,
         uint amount,
-        uint time
+        uint time,
+        uint balance
     );
 
     // the list of Deposits that this fund has recieved (singular name is to accomodate auto generated methods by compiler)
@@ -64,7 +66,8 @@ contract Fund is KillableByServer {
           projectName: project,
           direction: direction,
           amount: amount,
-          time: time
+          time: time,
+          balance: this.balance
         }));
 
         // trigger the events
@@ -73,7 +76,8 @@ contract Fund is KillableByServer {
             project,
             direction,
             amount,
-            time
+            time,
+            this.balance
         );
     }
 }
