@@ -7,13 +7,23 @@ import BigNumber from 'bignumber.js'
 // local imports
 import { Timeseries, Chart, WeekAxis } from '~/client/components'
 
+// the beginning of the week
+const beginningOfWeek = moment().subtract(7, 'days')
+
 const TransactionTimeline = ({ contract, style }) => {
     // the timeline shows an aggregation of amount per unit time
-    const data = contract.transactions.map(({ time, balance, ...rest }) => ({
-        ...rest,
-        time: moment.unix(time),
-        value: BigNumber(web3.utils.fromWei(balance, 'ether'))
-    }))
+    const data = contract.transactions
+        // massage the data into the expected types for the time series
+        .map(({ time, balance, ...rest }) => ({
+            ...rest,
+            time: moment.unix(time),
+            value: BigNumber(web3.utils.fromWei(balance, 'ether'))
+        }))
+        // only show the transactions in the last week
+        .filter(({ time }) => time.isAfter(beginningOfWeek))
+
+    // make sure the list is sorted in chronological order
+    data.sort(({ time: time1 }, { time: time2 }) => (time1.isGreaterThan(time2) ? 1 : -1))
 
     // compute the initial value
     const initialValue = do {
