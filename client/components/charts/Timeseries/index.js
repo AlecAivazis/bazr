@@ -7,6 +7,7 @@ import BigNumber from 'bignumber.js'
 import PropTypes from 'prop-types'
 // local imports
 import styles from './styles'
+import { flatMap } from '~/client/schema/utils'
 
 type TimeseriesDataPoint = {
     value: BigNumber,
@@ -14,10 +15,17 @@ type TimeseriesDataPoint = {
 }
 
 type Props = {
+    initialValue: BigNumber,
     data: TimeseriesDataPoint[]
 }
 
-const Timeseries = ({ data: rawData }: Props, { height, width }) => {
+// the current day
+const today = moment()
+const todayUnix = today.unix()
+// the beginning of the week
+const beginningOfWeek = moment().subtract(7, 'days')
+
+const Timeseries = ({ initialValue, data: rawData }: Props, { height, width }) => {
     // transform the data to useful values
     let data = rawData.map(point => ({
         ...point,
@@ -27,21 +35,37 @@ const Timeseries = ({ data: rawData }: Props, { height, width }) => {
     // base the scaling off of the user's intended data
 
     // the horizontal scale of the timeseries (pixels per unit time)
-    const horizontalScale = width / (data[data.length - 1].time - data[0].time)
+    const horizontalScale = width / (today.unix() - beginningOfWeek.unix())
     // the vertical scaling (pixels per ether)
-    const verticalScale = (height - 20) / Math.max(...data.map(point => point.value))
+    const verticalScale = (height - 54) / Math.max(...data.map(point => point.value))
 
     data = data
         // transform the data to fit the boundary of the chart
         .map((point, i) => ({
             ...point,
-            y: verticalScale * point.value,
-            x: horizontalScale * (point.time - data[0].time)
+            x: horizontalScale * (todayUnix - point.time),
+            y: verticalScale * point.value
         }))
+        // accomodate the craziness of svg's coordinate system
         .map(point => ({
-            ...point,
+            x: width - point.x,
             y: height - point.y
         }))
+
+    // add a point at the initial value
+    data.unshift({
+        x: 0,
+        y: height - initialValue.toNumber()
+    })
+
+    // add the points that make rectangles
+    data = flatMap(data, (point, i) => (i === 0 ? point : [{ ...data[i - 1], x: point.x }, point]))
+
+    // add a line from the last point to the end
+    data.push({
+        ...data[data.length - 1],
+        x: width
+    })
 
     // compute the ultima so the gradient can be placed well
     const maxY = Math.max(...data.map(({ y }) => y))
@@ -56,19 +80,21 @@ const Timeseries = ({ data: rawData }: Props, { height, width }) => {
                     <stop offset={0.9} stopColor="white" stopOpacity={0} />
                 </linearGradient>
             </defs>
-            <path
-                d={data.map((point, i) => `${i === 0 ? 'M' : 'L'} ${point.x} ${point.y}`).join(' ')}
-                stroke="#BFB5F2"
-                width={1.5}
-                fill="none"
-            />
-            {/* the gradient filling below the line */}
-            <polygon
-                points={`${data.map(point => `${point.x},${point.y}`).join(' ')} ${
-                    data[data.length - 1].x
-                },${height} 0,${height} `}
-                fill="url(#timeseries_fill)"
-            />
+            <g transform="translate(0, -32)">
+                <path
+                    d={data.map((point, i) => `${i === 0 ? 'M' : 'L'} ${point.x} ${point.y}`).join(' ')}
+                    stroke="#BFB5F2"
+                    width={2}
+                    fill="none"
+                />
+                {/* the gradient filling below the line */}
+                <polygon
+                    points={`${data.map(point => `${point.x},${point.y}`).join(' ')} ${
+                        data[data.length - 1].x
+                    },${height} 0,${height} `}
+                    fill="url(#timeseries_fill)"
+                />
+            </g>
         </React.Fragment>
     )
 }

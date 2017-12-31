@@ -44,7 +44,7 @@ const FundDetail = ({ match: { params: { address } } }, { environment }) => (
                                 Current Balance: {web3.utils.fromWei(contract.balance, 'ether')} ether
                             </Text>
                         </FlexRow>
-                        <Timeline contract={contract} />
+                        <Timeline contract={contract} style={{ marginBottom: 40 }} />
                         <FundedProjects contract={contract} />
                     </React.Fragment>
                 )}

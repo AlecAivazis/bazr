@@ -5,9 +5,9 @@ import { Flex, Text } from 'quark-web'
 import moment from 'moment'
 import BigNumber from 'bignumber.js'
 // local imports
-import { Timeseries, Chart, Axis } from '~/client/components'
+import { Timeseries, Chart, WeekAxis } from '~/client/components'
 
-const TransactionTimeline = ({ contract }) => {
+const TransactionTimeline = ({ contract, style }) => {
     // the timeline shows an aggregation of amount per unit time
     const data = []
     // the current total
@@ -26,22 +26,22 @@ const TransactionTimeline = ({ contract }) => {
     }
 
     // add some test data
-    data.push(
-        {
-            value: data[0].value.add('0.05'),
-            time: data[0].time.clone().add(1, 'day')
-        },
+    data.unshift(
         {
             value: data[0].value.add('0.05').minus('0.02'),
-            time: data[0].time.clone().add(4, 'day')
+            time: data[0].time.clone().subtract(4, 'day')
+        },
+        {
+            value: data[0].value.add('0.05'),
+            time: data[0].time.clone().subtract(1, 'day')
         }
     )
 
     // render the timeline
     return (
-        <Chart>
-            <Axis>{['Sundary']}</Axis>
-            <Timeseries data={data} />
+        <Chart style={style}>
+            <Timeseries initialValue={BigNumber('0')} data={data} />
+            <WeekAxis />
         </Chart>
     )
 }
