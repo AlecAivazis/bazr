@@ -5,6 +5,7 @@ import BigNumber from 'bignumber.js'
 import { Kind } from 'graphql/language'
 import { withFilter, PubSub } from 'graphql-subscriptions'
 import moment from 'moment'
+import web3 from 'web3'
 // local imports
 import { Fund } from '~/contracts'
 import { promisify, sleep } from '~/client/schema/utils'
@@ -60,7 +61,7 @@ export default makeExecutableSchema({
         }
 
         type Mutation {
-            depositEther(input: DepositEtherInput!): Boolean!
+            depositEther(input: DepositEtherInput!): String!
         }
 
         type Subscription {
@@ -75,20 +76,23 @@ export default makeExecutableSchema({
                 // grab the number of transactions associated with the fund
                 const numberOfTransactions = await fund.methods.numberOfTransactions().call()
 
-                // look up the list of transactions in "parallel"
-                var transactions = await Promise.all(
-                    [...new Array(numberOfTransactions)].map((_, i) => fund.methods.transaction(i).call())
-                )
+                const transactions = []
+                // build up a list of transaction lookups
+                for (let i = 0; i < numberOfTransactions; i++) {
+                    transactions.push(fund.methods.transaction(i).call())
+                }
 
                 // return the array encoded structs as objects with the relevant information
-                return transactions.map(({ account, projectName, direction, amount, time, balance }) => ({
-                    userAddress: account,
-                    projectName,
-                    direction: parseInt(direction.toString()),
-                    amount,
-                    balance,
-                    time
-                }))
+                return (await Promise.all(transactions)).map(
+                    ({ account, projectName, direction, amount, time, balance }) => ({
+                        userAddress: account,
+                        projectName,
+                        direction: parseInt(direction.toString()),
+                        amount,
+                        balance,
+                        time
+                    })
+                )
             }
         },
         ContractTransaction: {
@@ -106,37 +110,37 @@ export default makeExecutableSchema({
                 // update the fund's address
                 const fund = Fund.clone()
                 fund.options.address = address
-                fund.setProvider(web3.eth.currentProvider)
+                fund.setProvider(window.web3.eth.currentProvider)
                 // get the contract at the specified address
                 return fund
             }
         },
         Mutation: {
             depositEther: async (_, { input: { address: fundAddress, amount } }) => {
-                console.log('depositing ether in contract')
+                // build up a fund instance at the designated address
+                const fund = Fund.clone()
+                fund.options.address = fundAddress
+                fund.setProvider(window.web3.eth.currentProvider)
+
+                // grab the user's account
+                const [from] = await window.web3.eth.getAccounts()
+
                 // deposit the ether into the designated fund
-                const txHash = await promisify(Fund.at(fundAddress).deposit.sendTransaction, {
-                    from: window.web3.eth.accounts[0],
-                    value: window.web3.toWei(amount, 'ether')
-                })
+                const txHash = await new Promise((resolve, reject) =>
+                    fund.methods
+                        .deposit()
+                        .send({
+                            value: web3.utils.toWei(amount.toString(), 'ether'),
+                            from
+                        })
+                        .on('transactionHash', resolve)
+                        .on('error', reject)
+                )
 
-                // need to wait for transaction to be mined by watching the receipt
-                let receipt = null
-                while (!receipt) {
-                    try {
-                        receipt = await promisify(window.web3.eth.getTransactionReceipt, txHash)
-                    } catch (err) {
-                        await sleep(50)
-                    }
-                }
-
-                // make sure it was a success
-                if (receipt.state === 0) {
-                    throw new Error('Ethereum transaction failed for unknown reason.')
-                }
+                console.log('deposited ether. txHash:', txHash)
 
                 // we're done here
-                return true
+                return txHash
             }
         },
         Subscription: {

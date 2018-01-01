@@ -23,7 +23,7 @@ const TransactionTimeline = ({ contract, style }) => {
         .filter(({ time }) => time.isAfter(beginningOfWeek))
 
     // make sure the list is sorted in chronological order
-    data.sort(({ time: time1 }, { time: time2 }) => (time1.isGreaterThan(time2) ? 1 : -1))
+    data.sort(({ time: time1 }, { time: time2 }) => (time1.isAfter(time2) ? 1 : -1))
 
     // compute the initial value
     const initialValue = do {

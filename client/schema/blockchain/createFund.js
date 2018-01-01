@@ -15,14 +15,14 @@ const deployFund = async (name, value = 0) => {
             data: FundArtifact.bytecode
         })
             .send({
-                from,
-                value: web3.utils.toWei(value.toString(), 'ether')
+                value: web3.utils.toWei(value.toString(), 'ether'),
+                from
             })
             .on('transactionHash', resolve)
             .on('error', reject)
     )
 
-    console.log(txHash)
+    console.log('deployed fund. txHash:', txHash)
 
     // if something went wrong (the user cancelled for example)
     if (!txHash) {
