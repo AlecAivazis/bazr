@@ -34,7 +34,7 @@ const FundDetail = ({ match: { params: { address } } }, { environment }) => (
                     <React.Fragment>
                         <DepositEtherOverlay visible={state} toggle={toggle} fund={contract.fund} />
                         <FlexRow justifyContent="space-between" style={styles.header}>
-                            <FlexRow alignItems="flex-end">
+                            <FlexRow alignItems="center">
                                 <H1 style={styles.name}>{contract.fund.name}</H1>
                                 <Text style={styles.address}>{contract.address}</Text>
                             </FlexRow>
