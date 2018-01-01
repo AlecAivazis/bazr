@@ -1,11 +1,12 @@
 // external imports
 import * as React from 'react'
 import { createFragmentContainer, graphql } from 'react-relay'
-import { Flex, Text } from 'quark-web'
+import { FlexRow, Text, H2 } from 'quark-web'
 import moment from 'moment'
 import BigNumber from 'bignumber.js'
 // local imports
 import { Timeseries, Chart, WeekAxis } from '~/client/components'
+import styles from '../styles'
 
 // the beginning of the week
 const beginningOfWeek = moment().subtract(7, 'days')
@@ -41,10 +42,17 @@ const TransactionTimeline = ({ contract, style }) => {
 
     // render the timeline
     return (
-        <Chart style={style}>
-            <Timeseries initialValue={initialValue} data={data} />
-            <WeekAxis />
-        </Chart>
+        <React.Fragment>
+            <FlexRow style={{ marginBottom: 16 }}>
+                <Text style={styles.infoText}>
+                    Current Balance: {web3.utils.fromWei(contract.balance, 'ether')} ether
+                </Text>
+            </FlexRow>
+            <Chart style={style}>
+                <Timeseries initialValue={initialValue} data={data} />
+                <WeekAxis />
+            </Chart>
+        </React.Fragment>
     )
 }
 
@@ -52,6 +60,7 @@ export default createFragmentContainer(
     TransactionTimeline,
     graphql`
         fragment TransactionTimeline_contract on FundContract {
+            balance
             transactions {
                 __typename
                 ... on ContractDeposit {

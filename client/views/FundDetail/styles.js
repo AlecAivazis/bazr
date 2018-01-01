@@ -1,10 +1,14 @@
 import { grey4 } from 'quark-web/styles'
 
 export default {
-    info: {
-        marginBottom: 52
+    header: {
+        marginBottom: 28
     },
-    infoText: {
+    name: {
+        marginRight: 14,
+        marginBottom: 0
+    },
+    address: {
         color: grey4,
         fontSize: 14
     }

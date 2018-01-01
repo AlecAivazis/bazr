@@ -1,7 +1,7 @@
 // external imports
 import React from 'react'
 import { graphql } from 'react-relay'
-import { H1, Flex, FlexRow, PrimaryButton, BooleanState, Text } from 'quark-web'
+import { H1, FlexRow, PrimaryButton, BooleanState, Text } from 'quark-web'
 import PropTypes from 'prop-types'
 import web3 from 'web3'
 // local imports
@@ -17,7 +17,7 @@ const FundDetail = ({ match: { params: { address } } }, { environment }) => (
         query={graphql`
             query FundDetailQuery($address: String!) {
                 contract: fundContract(address: $address) {
-                    balance
+                    address
                     fund {
                         name
                         ...DepositEtherOverlay_fund
@@ -33,18 +33,16 @@ const FundDetail = ({ match: { params: { address } } }, { environment }) => (
                 {({ state, toggle }) => (
                     <React.Fragment>
                         <DepositEtherOverlay visible={state} toggle={toggle} fund={contract.fund} />
-                        <Flex direction="row" justifyContent="space-between">
-                            <H1>{contract.fund.name}</H1>
+                        <FlexRow justifyContent="space-between" style={styles.header}>
+                            <FlexRow alignItems="flex-end">
+                                <H1 style={styles.name}>{contract.fund.name}</H1>
+                                <Text style={styles.address}>{contract.address}</Text>
+                            </FlexRow>
                             <PrimaryButton disabled={!environment} onPress={toggle}>
                                 Deposit Ether
                             </PrimaryButton>
-                        </Flex>
-                        <FlexRow justifyContent="flex-start" style={styles.info}>
-                            <Text style={styles.infoText}>
-                                Current Balance: {web3.utils.fromWei(contract.balance, 'ether')} ether
-                            </Text>
                         </FlexRow>
-                        <Timeline contract={contract} style={{ marginBottom: 40 }} />
+                        <Timeline contract={contract} style={{ marginBottom: 28 }} />
                         <FundedProjects contract={contract} />
                     </React.Fragment>
                 )}
