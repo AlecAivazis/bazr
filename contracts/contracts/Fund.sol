@@ -37,13 +37,13 @@ contract Fund is KillableByServer {
     // make sure we bubble up the constructors
     function Fund(address _server) KillableByServer(_server) public payable {
         // register a deposit to the fund
-        _registerTransaction(TransactionDirection.Deposit, msg.sender, msg.value, "");
+        _onTransaction(TransactionDirection.Deposit, msg.sender, msg.value, "");
     }
 
     // invoked when the fund recieves a deposit
     function deposit() public payable {
         // register a deposit to the fund
-        _registerTransaction(TransactionDirection.Deposit, msg.sender, msg.value, "");
+        _onTransaction(TransactionDirection.Deposit, msg.sender, msg.value, "");
     }
 
     // invoked by the server to transfer ether from the fund to the recipient
@@ -53,11 +53,11 @@ contract Fund is KillableByServer {
         recipient.transfer(amount);
 
         // withdraw from the fund and transfer it to the recipient
-        _registerTransaction(TransactionDirection.Withdraw, recipient, amount, project);
+        _onTransaction(TransactionDirection.Withdraw, recipient, amount, project);
     }
 
-    // QUESTION: do I need to always pass `msg.value`? Is it "global" to the request or function call?
-    function _registerTransaction(TransactionDirection direction, address account, uint amount, string project ) private {
+    // internally invoked every time a transaction occurs
+    function _onTransaction(TransactionDirection direction, address account, uint amount, string project ) private {
         // the time of the transaction
         uint time = now;
 
