@@ -3,10 +3,10 @@ import React from 'react'
 import { H1 } from 'quark-web'
 // local imports
 
-const Settings = () => (
+const MyProfile = () => (
     <div>
-        <H1>Settings</H1>
+        <H1>My Profile</H1>
     </div>
 )
 
-export default Settings
+export default MyProfile

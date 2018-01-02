@@ -15,7 +15,7 @@ const AppBar = ({ location: { pathname } }) => {
     const view =
         {
             funds: 'funds',
-            settings: 'settings'
+            profile: 'profile'
             // default to the projects view
         }[pathname.split('/')[1]] || 'projects'
 
@@ -34,7 +34,7 @@ const AppBar = ({ location: { pathname } }) => {
                 </NavLink>
             </FlexColumn>
             <FlexColumn alignItems="center" style={styles.lowerIcons}>
-                <NavLink to="/settings" match={view === 'settings'} style={{ width: '100%' }}>
+                <NavLink to="/profile" match={view === 'profile'} style={{ width: '100%' }}>
                     <QueryRenderer
                         query={graphql`
                             query AppBarQuery {
