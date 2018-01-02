@@ -21,5 +21,13 @@ export default {
         height: 24,
         width: 24,
         color: grey5
+    },
+    avatar: {
+        height: 40,
+        width: 40,
+        borderRadius: '50%'
+    },
+    lowerIcons: {
+        marginBottom: 20
     }
 }
