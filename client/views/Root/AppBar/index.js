@@ -34,7 +34,7 @@ const AppBar = ({ location: { pathname } }) => {
                 </NavLink>
             </FlexColumn>
             <FlexColumn alignItems="center" style={styles.lowerIcons}>
-                <NavLink to="/profile" match={view === 'profile'} style={{ width: '100%' }}>
+                <NavLink to="/profile" match={view === 'profile'} style={styles.avatarContainer}>
                     <QueryRenderer
                         query={graphql`
                             query AppBarQuery {

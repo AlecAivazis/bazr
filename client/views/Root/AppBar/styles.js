@@ -29,5 +29,9 @@ export default {
     },
     lowerIcons: {
         marginBottom: 20
+    },
+    avatarContainer: {
+        width: '100%',
+        color: grey5
     }
 }
