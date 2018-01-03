@@ -39,7 +39,7 @@ const WalletSummary = ({ viewer, relay }) => {
                         />
                     </Label>
                     {getValue('changed') &&
-                        getValue('changed') !== address && (
+                        getValue('value') !== address && (
                             <PrimaryButton
                                 onPress={_updateWalletAddress({
                                     viewer,
