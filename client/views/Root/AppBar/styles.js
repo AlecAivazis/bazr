@@ -1,4 +1,4 @@
-import { grey5 } from 'quark-core/styles'
+import { grey5 } from 'quark-web/styles'
 
 export default {
     container: {
