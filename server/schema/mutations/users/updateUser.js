@@ -32,13 +32,10 @@ export default mutationWithClientMutationId({
     }),
     mutateAndGetPayload: async ({ id, walletAddress }) => {
         const { id: userId } = fromGlobalId(id)
-        console.log(fromGlobalId(id), userId, id)
         // update the specified user
         const __userId = await database('users')
             .where({ id: userId })
             .update({ walletAddress })
-
-        console.log(__userId)
 
         // we're done so leave behind the information we need to query for the membership we just modified
         return {
