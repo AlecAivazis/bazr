@@ -3,7 +3,7 @@ import React from 'react'
 import { MemoryRouter } from 'react-router-dom'
 import { mount } from 'enzyme'
 // local imports
-import AppBar from './.'
+import AppBar from '.'
 
 test('highlights the fund link when on /funds', () => {
     // mount the app bar on /fund
