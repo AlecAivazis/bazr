@@ -2,6 +2,7 @@
 import * as React from 'react'
 import { createFragmentContainer, graphql } from 'react-relay'
 import { FlexColumn, Input, Label, Form, PrimaryButton } from 'quark-web'
+import web3 from 'web3'
 // local imports
 import styles from './styles'
 import { updateUser } from '~/client/mutations'
@@ -26,12 +27,12 @@ const WalletSummary = ({ viewer, relay }) => {
         <Form
             value={{ value: address }}
             validate={{
-                value: val => (val && val.length > 0 ? null : 'Wallet is required')
+                value: val => (web3.utils.isAddress(val) ? null : 'Must be a valid wallet address')
             }}
         >
-            {({ getValue, setValue, hasErrors }) => (
+            {({ getValue, setValue, hasErrors, getError }) => (
                 <FlexColumn>
-                    <Label value="Wallet Address">
+                    <Label value="Wallet Address" error={getError('value')}>
                         <Input
                             placeholder="0x7F6DC3161d6746b44C48F087E1bE671dA2A41b8b"
                             value={getValue('value')}
