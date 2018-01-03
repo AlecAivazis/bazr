@@ -19,5 +19,6 @@ install:
 
 # command to run tests
 script:
+  - npm run contracts:compile
   - npm run contracts:test
   - npm run test:coverage:report
