@@ -7,11 +7,6 @@ language: node_js
 node_js:
   - "9"
 
-# setup yarn
-cache:
-  directories:
-    - node_modules
-
 # install dependencies
 install:
   - npm i -g truffle
