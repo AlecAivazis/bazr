@@ -5,6 +5,7 @@ exports.up = function(knex, Promise) {
             table.increments()
             table.string('repoID')
             table.unique('repoID')
+            table.timestamps()
         }),
 
         // project membership table
@@ -30,6 +31,7 @@ exports.up = function(knex, Promise) {
             // project foreign key
             table.integer('project').unsigned()
             table.foreign('project').references('projects.id')
+            table.integer('issueNumber')
 
             // fund foreign key
             // NOTE: allow fund reference to go negative since -1 represents transactions from bazr-bot

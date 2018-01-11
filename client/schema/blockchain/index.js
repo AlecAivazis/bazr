@@ -141,11 +141,6 @@ export default makeExecutableSchema({
         },
         Subscription: {
             fundTransaction: {
-                resolve: fundTransaction => {
-                    return {
-                        fundTransaction
-                    }
-                },
                 subscribe: () => pubsub.asyncIterator(NEW_CONTRACT_TRANSACTION)
             }
         },
