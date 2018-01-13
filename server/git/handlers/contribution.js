@@ -59,6 +59,16 @@ export const rewardContributor = async ({ contributor, repo, issues: issueIds })
         return
     }
 
+    // check if the user is not already a member of the project
+    if (
+        (await database('project_membership')
+            .where({ userId, projectId: project.id })
+            .count())[0]['count(*)'] === 0
+    ) {
+        // create an entry in the membership table
+        await database('project_membership').insert({ userId, projectId: project.id })
+    }
+
     // get the state of each issue as far as github is concerned
     let issues = (await Promise.all(
         issueIds.map(issue =>

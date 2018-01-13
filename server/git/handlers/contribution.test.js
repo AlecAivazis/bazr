@@ -664,6 +664,110 @@ describe('Git Integration', () => {
             ).toEqual(2)
         })
 
-        test('funds a transaction using resources from all eligible funds')
+        test('adds a project membership record to match the transaction', async () => {
+            const [projectId] = await database('projects').insert({ repoId: 'TestUser/repo1', created_at: new Date() })
+            const [userId] = await database('users').insert({ accountName: 'asdf' })
+
+            // create a repo client we can spy on
+            const repo = new GithubRepo('TestUser', 'repo1')
+            // the issues to credit
+            const issues = [1]
+
+            // mock the remote data
+            repo.mockQuery({
+                query: `
+                issue(number: 1) {
+                    state
+                    number
+                    closedAt
+                    comments(first: 1){
+                        edges {
+                            node {
+                                reactions(content:THUMBS_UP) {
+                                    totalCount
+                                }
+                            }
+                        }
+                    }
+                }
+            `,
+                value: {
+                    issue: {
+                        state: 'OPEN',
+                        number: 1,
+                        comments: {
+                            edges: []
+                        }
+                    }
+                }
+            })
+
+            // reward a random user
+            await rewardContributor({
+                contributor: 'asdf',
+                repo,
+                issues
+            })
+
+            // make sure we queried the api
+            expect(repo._queries).toHaveLength(1)
+
+            // make sure we created a project membership
+            expect(
+                (await database('project_membership')
+                    .where({ userId, projectId })
+                    .count())[0]['count(*)']
+            ).toEqual(1)
+        })
+
+        test('funds a transaction using resources from all eligible funds', async () => {
+            const [projectId] = await database('projects').insert({ repoId: 'TestUser/repo1', created_at: new Date() })
+            const [userId] = await database('users').insert({ accountName: 'asdf' })
+            const [fundId] = await database('funds').insert({ name: 'test fund', address: '1234' })
+
+            // create a repo client we can spy on
+            const repo = new GithubRepo('TestUser', 'repo1')
+            // the issues to credit
+            const issues = [1]
+
+            // mock the remote data
+            repo.mockQuery({
+                query: `
+                issue(number: 1) {
+                    state
+                    number
+                    closedAt
+                    comments(first: 1){
+                        edges {
+                            node {
+                                reactions(content:THUMBS_UP) {
+                                    totalCount
+                                }
+                            }
+                        }
+                    }
+                }
+            `,
+                value: {
+                    issue: {
+                        state: 'OPEN',
+                        number: 1,
+                        comments: {
+                            edges: []
+                        }
+                    }
+                }
+            })
+
+            // reward a random user
+            await rewardContributor({
+                contributor: 'asdf',
+                repo,
+                issues
+            })
+
+            // make sure the transaction we registered points to the
+            epxect(true).toBeFalsy()
+        })
     })
 })
