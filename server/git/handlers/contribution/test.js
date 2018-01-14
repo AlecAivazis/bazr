@@ -1,10 +1,9 @@
 // external imports
 import moment from 'moment'
 // local imports
-import database, { migrateDb, cleanDb } from '../../database'
-import recieveContribution, { relatedIssues, magicWords, rewardContributor } from './contribution'
-import GithubRepo from '../client'
-import webhook from './webhook'
+import database, { migrateDb, cleanDb } from '~/server/database'
+import GithubRepo from '~/server/git/client'
+import recieveContribution, { _issuesInPR, _magicWords } from '.'
 
 describe('Git Integration', () => {
     describe('Merged Contributions', () => {
@@ -12,125 +11,13 @@ describe('Git Integration', () => {
         afterEach(cleanDb)
 
         test('identifies each of the documented magic words', () => {
-            for (const word of magicWords) {
+            for (const word of _magicWords) {
                 // compute the list of related queries
-                const queries = relatedIssues(`the body of this PR ${word} #3, ${word} #2, ${word} #1`)
+                const queries = _issuesInPR(`the body of this PR ${word} #3, ${word} #2, ${word} #1`)
 
                 // make sure we got the issue back
                 expect(queries).toEqual([3, 2, 1])
             }
-        })
-
-        test("doesn't reward contributor if issue was already closed", async () => {
-            const [recipientId] = await database('users').insert({ accountName: 'asdf' })
-            await database('projects').insert({ repoId: 'TestUser/repo1' })
-
-            // create a repo client we can spy on
-            const repo = new GithubRepo('TestUser', 'repo1')
-            // the issues to credit
-            const issues = [1]
-
-            // mock the remote data
-            repo.mockQuery({
-                query: `
-                    issue(number: 1) {
-                        state
-                        number
-                        closedAt
-                        comments(first: 1){
-                            edges {
-                                node {
-                                    reactions(content:THUMBS_UP) {
-                                        totalCount
-                                    }
-                                }
-                            }
-                        }
-                    }
-                `,
-                value: {
-                    issue: {
-                        state: 'CLOSED',
-                        number: 1,
-                        comments: {
-                            edges: []
-                        }
-                    }
-                }
-            })
-
-            // reward a random user
-            await rewardContributor({
-                contributor: 'asdf',
-                repo,
-                issues
-            })
-
-            // make sure we queried the api
-            expect(repo._queries).toHaveLength(1)
-
-            // make sure we did not record a transaction
-            expect(
-                (await database('transactions')
-                    .where({ recipientId })
-                    .count())[0]['count(*)']
-            ).toEqual(0)
-        })
-
-        test('rewards contributor if PR was merged', async () => {
-            const [recipientId] = await database('users').insert({ accountName: 'asdf' })
-            await database('projects').insert({ repoId: 'TestUser/repo1', created_at: new Date() })
-
-            // create a repo client we can spy on
-            const repo = new GithubRepo('TestUser', 'repo1')
-            // the issues to credit
-            const issues = [1]
-
-            // mock the remote data
-            repo.mockQuery({
-                query: `
-                    issue(number: 1) {
-                        state
-                        number
-                        closedAt
-                        comments(first: 1){
-                            edges {
-                                node {
-                                    reactions(content:THUMBS_UP) {
-                                        totalCount
-                                    }
-                                }
-                            }
-                        }
-                    }
-                `,
-                value: {
-                    issue: {
-                        state: 'OPEN',
-                        number: 1,
-                        comments: {
-                            edges: []
-                        }
-                    }
-                }
-            })
-
-            // reward a random user
-            await rewardContributor({
-                contributor: 'asdf',
-                repo,
-                issues
-            })
-
-            // make sure we queried the api
-            expect(repo._queries).toHaveLength(1)
-
-            // make sure we recorded a transaction
-            expect(
-                (await database('transactions')
-                    .where({ recipientId })
-                    .count())[0]['count(*)']
-            ).toEqual(1)
         })
 
         test('does not reward contributor if PR was closed', async () => {
@@ -508,8 +395,8 @@ describe('Git Integration', () => {
             })
 
             // reward a random user
-            await rewardContributor({
-                contributor: 'asdf',
+            await _filterIssues({
+                contributor: 1,
                 repo,
                 issues
             })
@@ -563,8 +450,8 @@ describe('Git Integration', () => {
             })
 
             // reward a random user
-            await rewardContributor({
-                contributor: 'asdf',
+            await _filterIssues({
+                contributor: 1,
                 repo,
                 issues
             })
@@ -647,8 +534,8 @@ describe('Git Integration', () => {
             })
 
             // reward a random user
-            await rewardContributor({
-                contributor: 'asdf',
+            await _filterIssues({
+                contributor: 1,
                 repo,
                 issues
             })
@@ -703,8 +590,8 @@ describe('Git Integration', () => {
             })
 
             // reward a random user
-            await rewardContributor({
-                contributor: 'asdf',
+            await _filterIssues({
+                contributor: 1,
                 repo,
                 issues
             })
@@ -760,14 +647,14 @@ describe('Git Integration', () => {
             })
 
             // reward a random user
-            await rewardContributor({
-                contributor: 'asdf',
+            await _filterIssues({
+                contributor: 1,
                 repo,
                 issues
             })
 
             // make sure the transaction we registered points to the
-            epxect(true).toBeFalsy()
+            expect(true).toBeFalsy()
         })
     })
 })

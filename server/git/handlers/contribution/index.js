@@ -1,8 +1,8 @@
 // external imports
 import moment from 'moment'
 // local imports
-import GithubRepo from '../client'
-import database from '../../database'
+import GithubRepo from '~/server/git/client'
+import database from '~/server/database'
 
 // this function handles the primary logic when a Pull Request event is recieved from
 // a project webhook.
@@ -13,23 +13,8 @@ export default async ({ pull_request }, { repo }) => {
         return
     }
 
-    // find the list of issue numbers in the PR content
-    const issues = relatedIssues(pull_request.body)
-    // reward the author of the pull request based on the value of the closed issues
-    await rewardContributor({
-        contributor: pull_request.user.login,
-        repo: repo || new GithubRepo(pull_request.repo.owner.login, pull_request.repo.name),
-        issues
-    })
-}
-
-// rewardContributor rewards the contributor according to the value of the designated issues
-export const rewardContributor = async ({ contributor, repo, issues: issueIds }) => {
-    // QUESTION: do we reward a subset of these issues? Is one issue out of these indication
-    //           something funky is going on? If we allow PRs to partially reward, do we store
-    //           some reference to the closed issue so we can resole it later?
-
     // look up row of the contributor
+    const contributor = pull_request.user.login
 
     // look for the list of users with that name
     const existingUsers = await database('users').where({ accountName: contributor })
@@ -48,17 +33,22 @@ export const rewardContributor = async ({ contributor, repo, issues: issueIds })
         userId = existingUsers[0].id
     }
 
-    // get the information required from the project
-    const [project] = await database('projects')
-        .where({ repoID: `${repo._owner}/${repo._repo}` })
-        .select('created_at', 'id')
+    // make sure we only reward non-malicious issues designated by the pull request
+    const [issues, project] = await _filterIssues({
+        contributor: userId,
+        repo: repo || new GithubRepo(pull_request.repo.owner.login, pull_request.repo.name),
+        issues: _issuesInPR(pull_request.body)
+    })
 
-    // if we don't recognize the project
-    if (!project) {
-        // something is wrong (how did we get the hook?) '
-        return
-    }
+    // reward the contributor for the issues we approve
+    await _rewardContributor({
+        project,
+        issues,
+        userId
+    })
+}
 
+export const _rewardContributor = async ({ project, issues, userId }) => {
     // check if the user is not already a member of the project
     if (
         (await database('project_membership')
@@ -68,31 +58,6 @@ export const rewardContributor = async ({ contributor, repo, issues: issueIds })
         // create an entry in the membership table
         await database('project_membership').insert({ userId, projectId: project.id })
     }
-
-    // get the state of each issue as far as github is concerned
-    let issues = (await Promise.all(
-        issueIds.map(issue =>
-            repo.query(`
-                issue(number: ${issue}) {
-                    state
-                    number
-                    closedAt
-                    comments(first: 1){
-                        edges {
-                            node {
-                                reactions(content:THUMBS_UP) {
-                                    totalCount
-                                }
-                            }
-                        }
-                    }
-                }
-            `)
-        )
-    )).map(({ issue }) => issue)
-
-    // we only care about issues that are closed after the project was created
-    issues = issues.filter(issue => moment(issue.closedAt).isAfter(project.created_at))
 
     // for each issue we care about
     for (const issue of issues) {
@@ -119,12 +84,12 @@ export const rewardContributor = async ({ contributor, repo, issues: issueIds })
 }
 
 // the list of magic words according to
-export const magicWords = ['fixed', 'fixes']
+export const _magicWords = ['fixed', 'fixes']
 // the regex to find a related issue
-const regexSource = `(${magicWords.join('|')}) #(\\d+)`
+const regexSource = `(${_magicWords.join('|')}) #(\\d+)`
 const globalRegex = new RegExp(regexSource, 'g')
 const regex = new RegExp(regexSource)
 
-export const relatedIssues = body =>
+export const _issuesInPR = body =>
     // return the number in each match (group 2)
     body.match(globalRegex).map(match => parseInt(regex.exec(match)[2]))
