@@ -6,13 +6,6 @@ var dotenv = require('dotenv')
 // load environment variables
 dotenv.config()
 
-// In order to avoid publishing an avalanche of versions of quark, alias the packages
-// to their location locally
-// the directory pointing to quark
-const quarkDir = path.resolve(__dirname, '..', 'quark')
-const quarkWeb = path.join(quarkDir, 'packages', 'quark-web', 'build')
-const quarkCore = path.join(quarkDir, 'packages', 'quark-web', 'build')
-
 module.exports = {
     entry: './client/index.js',
     output: {
@@ -32,13 +25,6 @@ module.exports = {
                 use: [{ loader: 'style-loader' }, { loader: 'css-loader' }]
             }
         ]
-    },
-    resolve: {
-        alias: {
-            'quark-web': path.join(quarkDir, 'packages', 'quark-web', 'build'),
-            'quark-core': path.join(quarkDir, 'packages', 'quark-core', 'build'),
-            react: path.join(__dirname, 'node_modules', 'react')
-        }
     },
     plugins: [
         new HtmlWebpackPlugin({
