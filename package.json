@@ -75,7 +75,7 @@
         "graphql-tools": "^2.7.2",
         "isomorphic-fetch": "^2.2.1",
         "join-monster": "^2.0.15",
-        "join-monster-graphql-tools-adapter": "0.0.2",
+        "join-monster-graphql-tools-adapter": "0.0.3",
         "knex": "^0.14.0",
         "moment": "^2.19.2",
         "prop-types": "^15.6.0",
