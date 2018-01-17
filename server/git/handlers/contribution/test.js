@@ -75,5 +75,74 @@ describe('Merged Contributions', () => {
         ).toEqual(1)
     })
 
-    test('contributions can be attributed to existing users')
+    test('contributions can be attributed to existing users', async () => {
+        await database('projects').insert({ repoId: 'TestUser/repo1', created_at: new Date() })
+        await database('users').insert({ accountName: 'asdf1' })
+        await database('users').insert({ accountName: 'asdf2' })
+
+        // create a repo client we can spy on
+        const repo = new GithubRepo('TestUser', 'repo1')
+        // the issues to credit
+        const issues = [1]
+
+        // mock the remote data
+        repo.mockQuery({
+            query: `
+            issue(number: 1) {
+                state
+                number
+                closedAt
+                comments(first: 1){
+                    edges {
+                        node {
+                            reactions(content:THUMBS_UP) {
+                                totalCount
+                            }
+                        }
+                    }
+                }
+            }
+        `,
+            value: {
+                issue: {
+                    state: 'OPEN',
+                    number: 1,
+                    comments: {
+                        edges: []
+                    }
+                }
+            }
+        })
+        await recieveContribution(
+            {
+                pull_request: {
+                    merged: true,
+                    repo: {
+                        default_branch: 'master'
+                    },
+                    base: {
+                        ref: 'foo'
+                    },
+                    user: {
+                        login: 'asdf2'
+                    },
+                    body: 'fixes #1'
+                }
+            },
+            { repo }
+        )
+
+        // make sure we queried the api
+        expect(repo._queries).toHaveLength(1)
+
+        // make sure we registered some transactions with that user
+        expect(
+            (await database('transactions')
+                .where({ recipientId: 2 })
+                .count())[0]['count(*)']
+        ).toEqual(1)
+
+        // make sure we didn't create an additional user
+        expect((await database('users').count())[0]['count(*)']).toEqual(2)
+    })
 })

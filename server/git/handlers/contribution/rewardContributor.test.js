@@ -7,10 +7,11 @@ import rewardContributor from './rewardContributor'
 beforeEach(migrateDb)
 afterEach(cleanDb)
 
-test.skip('funds a transaction using resources from all eligible funds', async () => {
+test('funds a transaction using resources from all eligible funds', async () => {
     const [projectId] = await database('projects').insert({ repoId: 'TestUser/repo1', created_at: new Date() })
     const [userId] = await database('users').insert({ accountName: 'asdf' })
-    const [fundId] = await database('funds').insert({ name: 'test fund', address: '1234' })
+    const [fundId1] = await database('funds').insert({ name: 'test fund1', address: '12344' })
+    const [fundId2] = await database('funds').insert({ name: 'test fund2', address: '12345' })
 
     // create a repo client we can spy on
     const repo = new GithubRepo('TestUser', 'repo1')
@@ -22,8 +23,13 @@ test.skip('funds a transaction using resources from all eligible funds', async (
         issues: [1]
     })
 
-    // make sure the transaction we registered points to the
-    expect(true).toBeFalsy()
+    // make sure there is a transaction from each fund
+    expect(
+        await database('transactions')
+            .where({ recipientId: userId, project: projectId })
+            .select('fund')
+            .orderBy('id')
+    ).toEqual([{ fund: fundId1 }, { fund: fundId2 }])
 })
 
 test('correctly computes the value of an issue', async () => {
