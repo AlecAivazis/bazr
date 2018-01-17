@@ -116,5 +116,3 @@ test('adds a project membership record to match the transaction', async () => {
             .count())[0]['count(*)']
     ).toEqual(1)
 })
-
-test('prevents replay attacks')
