@@ -2,6 +2,7 @@
 import database from '~/server/database'
 import findProjectFunds from './findProjectFunds'
 import amountForContribution from './amountForContribution'
+import profileForProject from './profileForProject'
 
 export default async ({ projectId, issues, userId }) => {
     // check if the user is not already a member of the project
@@ -28,8 +29,12 @@ export default async ({ projectId, issues, userId }) => {
             // compute the amount this contribution is worth
             const contributionAmount = amountForContribution()
 
+            // compute the project profile for the designated project
+            const profile = await profileForProject(projectId)
+
             // TODO: turn this into a batch insert
-            for (const { fundId, amount } of await findProjectFunds({}, contributionAmount)) {
+            // for each piece of funding we could find
+            for (const { fundId, amount } of await findProjectFunds(profile, contributionAmount)) {
                 // record a transaction for this contribution
                 await database('transactions').insert({
                     project: projectId,
