@@ -2,7 +2,7 @@
 // external imports
 import * as React from 'react'
 import { graphql, createFragmentContainer } from 'react-relay'
-import { H2, Subtitle, IconStar } from 'quark-web'
+import { Title, Subtitle, IconStar } from 'quark-web'
 import { View } from 'react-native-web'
 import { Link } from 'react-router-dom'
 import web3 from 'web3'
@@ -19,10 +19,10 @@ type Props = {
 const FundListRow = ({ fund, last }: Props) => (
     <Link to={`/funds/${fund.contract.address}`}>
         <ListRow style={styles.row} last={last}>
-            <H2 style={styles.fundName}>
+            <Title style={styles.fundName}>
                 {fund.name}
                 <Subtitle style={styles.address}>{fund.contract.address}</Subtitle>
-            </H2>
+            </Title>
             <View style={styles.statsRow}>
                 <View style={styles.starContainer}>
                     <Subtitle style={styles.stat}>Javascript &middot; more than 100</Subtitle>

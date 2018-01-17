@@ -1,5 +1,10 @@
+// external imports
+import moment from 'moment'
+// local imports
+import database from '~/server/database'
+
 // filterIssues performs the necessary checks to verify that an issue submission isn't malicious
-export defualt async ({ repo, issues: issueIds }) => {
+export default async ({ repo, issues: issueIds }) => {
     // QUESTION: do we reward a subset of these issues? Is one issue out of these indication
     //           something funky is going on? If we allow PRs to partially reward, do we store
     //           some reference to the closed issue so we can resole it later?
@@ -35,8 +40,11 @@ export defualt async ({ repo, issues: issueIds }) => {
                 }
             `)
         )
-    )).map(({ issue }) => issue)
+    ))
+        .map(({ issue }) => issue)
+        // we only care about issues that are closed after the project was created
+        .filter(issue => moment(issue.closedAt).isAfter(project.created_at))
 
-    // we only care about issues that are closed after the project was created
-    return [issues.filter(issue => moment(issue.closedAt).isAfter(project.created_at)), project]
+    // return the data we computed in this step
+    return [issues, project.id]
 }

@@ -1,8 +1,19 @@
+// external imports
+import moment from 'moment'
+// local imports
+import database, { migrateDb, cleanDb } from '~/server/database'
+import GithubRepo from '~/server/git/client'
+import filterIssues from './filterIssues'
+
+// make sure we have a valid database to test against
+beforeEach(migrateDb)
+afterEach(cleanDb)
+
 test('filters out closed issues', async () => {
+    // create a filler project
+    const [projectId] = await database('projects').insert({ repoId: 'test/repo', created_at: new Date() })
     // create a repo client we can spy on
-    const repo = new GithubRepo('TestUser', 'repo1')
-    // the issues to credit
-    const issues = [1]
+    const repo = new GithubRepo('test', 'repo')
 
     // mock the remote data
     repo.mockQuery({
@@ -26,71 +37,82 @@ test('filters out closed issues', async () => {
             issue: {
                 state: 'CLOSED',
                 number: 1,
+                closedAt: moment()
+                    .subtract(1, 'day')
+                    .unix(),
                 comments: {
                     edges: []
                 }
             }
         }
+
+        // make sure we got no issues back
     })
+    expect(
+        await filterIssues({
+            repo,
+            issues: [1]
+        })
+    ).toEqual([[], projectId])
 
     // make sure we queried the api
-    expect(
-        await _filterIssues({
-            repo,
-            issues
-        })
-    ).toEqual([])
+    expect(repo._queries).toHaveLength(1)
 })
 
-test('rewards contributor if PR was merged', async () => {
-    // create a repo client we can spy on
-    const repo = new GithubRepo('TestUser', 'repo1')
-    // the issues to credit
-    const issues = [1]
+test('filters out issues older than the project', async () => {
+    const [recipientId] = await database('users').insert({ accountName: 'asdf' })
+    const [projectId] = await database('projects').insert({ repoId: 'test/repo', created_at: new Date() })
 
+    // a repo to spy on
+    const repo = new GithubRepo('test', 'repo')
     // mock the remote data
     repo.mockQuery({
         query: `
-                  issue(number: 1) {
-                      state
-                      number
-                      closedAt
-                      comments(first: 1){
-                          edges {
-                              node {
-                                  reactions(content:THUMBS_UP) {
-                                      totalCount
-                                  }
-                              }
-                          }
-                      }
-                  }
-              `,
+                issue(number: 1) {
+                    state
+                    number
+                    closedAt
+                    comments(first: 1){
+                        edges {
+                            node {
+                                reactions(content:THUMBS_UP) {
+                                    totalCount
+                                }
+                            }
+                        }
+                    }
+                }
+            `,
         value: {
             issue: {
                 state: 'OPEN',
                 number: 1,
+                closedAt: moment()
+                    .subtract(1, 'day')
+                    .unix(),
                 comments: {
-                    edges: []
+                    edges: [
+                        {
+                            node: {
+                                reactions: {
+                                    totalCount: 1
+                                }
+                            }
+                        }
+                    ]
                 }
             }
         }
-    })
 
-    // reward a random user
-    await _filterIssues({
-        contributor: 1,
-        repo,
-        issues
+        // make sure we got no issues back
     })
+    expect(
+        await filterIssues({
+            repo,
+            issues: [1]
+        })
+    ).toEqual([[], projectId])
 
     // make sure we queried the api
     expect(repo._queries).toHaveLength(1)
-
-    // make sure we recorded a transaction
-    expect(
-        (await database('transactions')
-            .where({ recipientId })
-            .count())[0]['count(*)']
-    ).toEqual(1)
 })
