@@ -27,11 +27,14 @@ exports.up = function(knex, Promise) {
             table.float('amount')
             table.string('recipientId').references('users.id')
             table.timestamp('created_at').defaultTo(knex.fn.now())
+            table.integer('issueNumber')
 
             // project foreign key
             table.integer('project').unsigned()
             table.foreign('project').references('projects.id')
-            table.integer('issueNumber')
+
+            // used to prevent replay attacks
+            table.integer('batchNumber')
 
             // fund foreign key
             // NOTE: allow fund reference to go negative since -1 represents transactions from bazr-bot

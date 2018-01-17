@@ -11,6 +11,7 @@ describe('Merged Contributions', () => {
 
     test('adds a record to the user table for the first contribution', async () => {
         await database('projects').insert({ repoId: 'TestUser/repo1', created_at: new Date() })
+        await database('funds').insert({ name: 'asdf' })
 
         // create a repo client we can spy on
         const repo = new GithubRepo('TestUser', 'repo1')
@@ -79,6 +80,7 @@ describe('Merged Contributions', () => {
         await database('projects').insert({ repoId: 'TestUser/repo1', created_at: new Date() })
         await database('users').insert({ accountName: 'asdf1' })
         await database('users').insert({ accountName: 'asdf2' })
+        await database('funds').insert({ name: 'asdf' })
 
         // create a repo client we can spy on
         const repo = new GithubRepo('TestUser', 'repo1')

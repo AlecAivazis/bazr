@@ -35,6 +35,7 @@ test('funds a transaction using resources from all eligible funds', async () => 
 test('correctly computes the value of an issue', async () => {
     const [userId] = await database('users').insert({ accountName: 'asdf' })
     const [projectId] = await database('projects').insert({ repoId: 'test/repo', created_at: new Date() })
+    await database('funds').insert({ name: 'asdf' })
 
     // reward a random user
     await rewardContributor({
@@ -43,7 +44,7 @@ test('correctly computes the value of an issue', async () => {
         issues: [1]
     })
 
-    // make sure we didn't record a new transaction
+    // make sure we recorded a new transaction
     const transaction = (await database('transactions')
         .where({ recipientId: userId })
         .select('amount')
@@ -55,33 +56,9 @@ test('correctly computes the value of an issue', async () => {
     expect(transaction.amount).toBeGreaterThan(0)
 })
 
-test("does not reward a contribution for an issue that's already recorded", async () => {
-    const [recipientId] = await database('users').insert({ accountName: 'asdf' })
-    const [projectId] = await database('projects').insert({ repoId: 'test/repo', created_at: new Date() })
-
-    await database('transactions').insert({
-        project: projectId,
-        issueNumber: 1,
-        amount: 1,
-        recipientId
-    })
-
-    await rewardContributor({
-        userId: recipientId,
-        projectId,
-        issues: [1]
-    })
-
-    // make sure we didn't record a new transaction (there should be 2)
-    expect(
-        (await database('transactions')
-            .where({ recipientId })
-            .count())[0]['count(*)']
-    ).toEqual(1)
-})
-
 test('associates a transaction with an existing user', async () => {
     await database.batchInsert('users', [{ accountName: 'user' }, { accountName: 'asdf' }], 2)
+    await database('funds').insert({ name: 'asdf' })
 
     const [projectId] = await database('projects').insert({ repoId: 'TestUser/repo1', created_at: new Date() })
 
@@ -103,6 +80,7 @@ test('associates a transaction with an existing user', async () => {
 test('creates records for PRs that close multiple transactions', async () => {
     const [recipientId] = await database('users').insert({ accountName: 'asdf' })
     const [projectId] = await database('projects').insert({ repoId: 'TestUser/repo1', created_at: new Date() })
+    await database('funds').insert({ name: 'asdf' })
 
     // reward a random user
     await rewardContributor({
@@ -122,6 +100,7 @@ test('creates records for PRs that close multiple transactions', async () => {
 test('adds a project membership record to match the transaction', async () => {
     const [projectId] = await database('projects').insert({ repoId: 'TestUser/repo1', created_at: new Date() })
     const [userId] = await database('users').insert({ accountName: 'asdf' })
+    await database('funds').insert({ name: 'asdf' })
 
     // reward a random user
     await rewardContributor({
@@ -137,3 +116,5 @@ test('adds a project membership record to match the transaction', async () => {
             .count())[0]['count(*)']
     ).toEqual(1)
 })
+
+test('prevents replay attacks')

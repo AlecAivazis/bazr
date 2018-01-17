@@ -20,12 +20,12 @@ export default async ({ pull_request }, { repo } = {}) => {
     // look up row of the contributor
     const contributor = pull_request.user.login
 
+    // TODO: wrap all of these in a transaction
+
     // look for the list of users with that name
     const existingUsers = await database('users').where({ accountName: contributor })
     // the id of the target user
     let userId
-
-    // TODO: wrap all of these inserts in a transaction
 
     // check if this is the first time we've encountered this user
     if (existingUsers.length === 0) {
