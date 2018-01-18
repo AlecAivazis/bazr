@@ -7,11 +7,33 @@ import rewardContributor from './rewardContributor'
 beforeEach(migrateDb)
 afterEach(cleanDb)
 
+const issueComments = { comments: { edges: [{ node: { reactions: { totalCount: 3 } } }] } }
+
+const _mockRepo = {
+    languages: [{ node: { name: 'JavaScript' } }],
+    stargazers: {
+        totalCount: 1
+    }
+}
+
 test('funds a transaction using resources from all eligible funds', async () => {
     const [projectId] = await database('projects').insert({ repoId: 'TestUser/repo1', created_at: new Date() })
     const [userId] = await database('users').insert({ accountName: 'asdf' })
     const [fundId1] = await database('funds').insert({ name: 'test fund1', address: '12344' })
     const [fundId2] = await database('funds').insert({ name: 'test fund2', address: '12345' })
+    // add a language contraint to the fund
+    await database('constraints').insert({
+        fundId: fundId1,
+        field: 'language',
+        bound: 'equals',
+        value: 'JavaScript'
+    })
+    await database('constraints').insert({
+        fundId: fundId2,
+        field: 'language',
+        bound: 'equals',
+        value: 'JavaScript'
+    })
 
     // create a repo client we can spy on
     const repo = new GithubRepo('TestUser', 'repo1')
@@ -19,8 +41,9 @@ test('funds a transaction using resources from all eligible funds', async () => 
     // reward a random user
     await rewardContributor({
         userId,
-        projectId,
-        issues: [1]
+        project: { id: projectId },
+        issues: [{ number: 1, ...issueComments }],
+        repo: _mockRepo
     })
 
     // make sure there is a transaction from each fund
@@ -32,16 +55,25 @@ test('funds a transaction using resources from all eligible funds', async () => 
     ).toEqual([{ fund: fundId1 }, { fund: fundId2 }])
 })
 
-test('correctly computes the value of an issue', async () => {
+test('adds a non-zero amount transaction for the contribution', async () => {
     const [userId] = await database('users').insert({ accountName: 'asdf' })
     const [projectId] = await database('projects').insert({ repoId: 'test/repo', created_at: new Date() })
-    await database('funds').insert({ name: 'asdf' })
+    const [fundId] = await database('funds').insert({ name: 'asdf' })
+
+    // add a language contraint to the fund
+    await database('constraints').insert({
+        fundId,
+        field: 'language',
+        bound: 'equals',
+        value: 'JavaScript'
+    })
 
     // reward a random user
     await rewardContributor({
         userId,
-        projectId,
-        issues: [1]
+        project: { id: projectId },
+        issues: [{ number: 1, ...issueComments }],
+        repo: _mockRepo
     })
 
     // make sure we recorded a new transaction
@@ -65,8 +97,9 @@ test('associates a transaction with an existing user', async () => {
     // reward a random user
     await rewardContributor({
         userId: 2,
-        projectId,
-        issues: [1]
+        project: { id: projectId },
+        issues: [{ number: 1, ...issueComments }],
+        repo: _mockRepo
     })
 
     // make sure we recorded a transaction
@@ -85,8 +118,9 @@ test('creates records for PRs that close multiple transactions', async () => {
     // reward a random user
     await rewardContributor({
         userId: recipientId,
-        projectId,
-        issues: [1, 2]
+        project: { id: projectId },
+        issues: [{ number: 1, ...issueComments }, { number: 2, ...issueComments }],
+        repo: _mockRepo
     })
 
     // make sure we recorded a transaction
@@ -105,8 +139,9 @@ test('adds a project membership record to match the transaction', async () => {
     // reward a random user
     await rewardContributor({
         userId,
-        projectId,
-        issues: [1]
+        project: { id: projectId },
+        issues: [{ number: 1, ...issueComments }],
+        repo: _mockRepo
     })
 
     // make sure we created a project membership

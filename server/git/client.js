@@ -79,6 +79,9 @@ export default class GithubRepoClient {
             }
         `
         )
+        if (!data) {
+            throw new Error('did not get response for query ' + mockKey)
+        }
 
         return data.repository
     }
@@ -87,7 +90,7 @@ export default class GithubRepoClient {
 
     delete = () => this._request('', { method: 'DELETE' })
 
-    _mockKeyForQuery = query => query.replace(/\s\s+/g, ' ')
+    _mockKeyForQuery = query => query.trim().replace(/\s\s+/g, ' ')
 
     _request = async (url, { method = 'GET', headers = {}, ...config } = {}) => {
         // make this a no-op in a test env

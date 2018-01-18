@@ -46,6 +46,19 @@ describe('Merged Contributions', () => {
                 }
             }
         })
+
+        repo.mockQuery({
+            query: `stargazers {
+                totalCount
+            }
+            languages(first:1, orderBy:{field:SIZE, direction:DESC}) {
+                node {
+                    name
+                }
+            }`,
+            value: { stargazers: { totalCount: 1 }, languages: [{ node: { name: 'JavaScript' } }] }
+        })
+
         await recieveContribution(
             {
                 pull_request: {
@@ -54,7 +67,7 @@ describe('Merged Contributions', () => {
                         default_branch: 'master'
                     },
                     base: {
-                        ref: 'foo'
+                        ref: 'master'
                     },
                     user: {
                         login: 'asdf'
@@ -66,7 +79,7 @@ describe('Merged Contributions', () => {
         )
 
         // make sure we queried the api
-        expect(repo._queries).toHaveLength(1)
+        expect(repo._queries).toHaveLength(2)
 
         // make sure we created a user
         expect(
@@ -81,6 +94,14 @@ describe('Merged Contributions', () => {
         await database('users').insert({ accountName: 'asdf1' })
         await database('users').insert({ accountName: 'asdf2' })
         await database('funds').insert({ name: 'asdf' })
+
+        // add a language contraint to the fund
+        await database('constraints').insert({
+            fundId: 1,
+            field: 'language',
+            bound: 'equals',
+            value: 'JavaScript'
+        })
 
         // create a repo client we can spy on
         const repo = new GithubRepo('TestUser', 'repo1')
@@ -110,11 +131,24 @@ describe('Merged Contributions', () => {
                     state: 'OPEN',
                     number: 1,
                     comments: {
-                        edges: []
+                        edges: [{ node: { reactions: { totalCount: 1 } } }]
                     }
                 }
             }
         })
+
+        repo.mockQuery({
+            query: `stargazers {
+                totalCount
+            }
+            languages(first:1, orderBy:{field:SIZE, direction:DESC}) {
+                node {
+                    name
+                }
+            }`,
+            value: { stargazers: { totalCount: 1 }, languages: [{ node: { name: 'JavaScript' } }] }
+        })
+
         await recieveContribution(
             {
                 pull_request: {
@@ -123,7 +157,7 @@ describe('Merged Contributions', () => {
                         default_branch: 'master'
                     },
                     base: {
-                        ref: 'foo'
+                        ref: 'master'
                     },
                     user: {
                         login: 'asdf2'
@@ -135,7 +169,7 @@ describe('Merged Contributions', () => {
         )
 
         // make sure we queried the api
-        expect(repo._queries).toHaveLength(1)
+        expect(repo._queries).toHaveLength(2)
 
         // make sure we registered some transactions with that user
         expect(
@@ -146,5 +180,12 @@ describe('Merged Contributions', () => {
 
         // make sure we didn't create an additional user
         expect((await database('users').count())[0]['count(*)']).toEqual(2)
+
+        expect(
+            (await database('transactions')
+                .where({ recipientId: 2 })
+                .select('amount')
+                .count())[0].amount
+        ).toBeGreaterThan(0)
     })
 })

@@ -46,6 +46,15 @@ exports.up = function(knex, Promise) {
             table.increments()
             table.string('name')
             table.string('address')
+        }),
+
+        // fund constraints
+        knex.schema.createTableIfNotExists('constraints', function(table) {
+            table.increments()
+            table.enum('field', ['stars', 'language'])
+            table.enum('bound', ['lessThan', 'greaterThan', 'equals'])
+            table.string('value')
+            table.string('fundId').references('funds.id')
         })
     ])
 }

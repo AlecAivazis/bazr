@@ -38,15 +38,16 @@ export default async ({ pull_request }, { repo } = {}) => {
     }
 
     // make sure we only reward verified/valid issues designated by the pull request body
-    const [issues, projectId] = await _filterIssues({
+    const [issues, project, projectRepository] = await _filterIssues({
         repo: repo || new GithubRepo(pull_request.repo.owner.login, pull_request.repo.name),
         issues: _issuesInPR(pull_request.body)
     })
 
     // reward the contributor for the issues we approve
     await _rewardContributor({
-        projectId,
+        project,
         issues,
-        userId
+        userId,
+        repo: projectRepository
     })
 }

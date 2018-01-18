@@ -20,6 +20,8 @@ export default async ({ repo, issues: issueIds }) => {
         return
     }
 
+    // TODO: merge all of these requests into one
+
     // get the state of each issue as far as github is concerned
     let issues = (await Promise.all(
         issueIds.map(issue =>
@@ -45,6 +47,17 @@ export default async ({ repo, issues: issueIds }) => {
         // we only care about issues that are closed after the project was created
         .filter(issue => moment(issue.closedAt).isAfter(project.created_at))
 
+    const repository = await repo.query(`
+        stargazers {
+            totalCount
+        }
+        languages(first:1, orderBy:{field:SIZE, direction:DESC}) {
+            node {
+                name
+            }
+        }
+    `)
+
     // return the data we computed in this step
-    return [issues, project.id]
+    return [issues, project, repository]
 }

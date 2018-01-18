@@ -7,18 +7,36 @@ export type Funding = {
     amount: number
 }
 
+type LanguageSpec = {
+    node: {
+        name: string
+    }
+}
+
 export type ProjectCriteriaProfile = {
-    minStars?: number,
-    maxStars?: number,
-    language: string
+    languages: LanguageSpec[],
+    stargazers: {
+        totalCount: number
+    }
 }
 
 export default async (project: ProjectCriteriaProfile, amount: number): Funding[] => {
-    // for now just grab all of the available funds
-    const funds = await database('funds').select('id')
-    // split up the total amount to deposit from each fund
-    return funds.map(fund => ({
-        fundId: fund.id,
-        amount: amount / funds.length
-    }))
+    // find all registered constraints that satisfy the project
+    const constraints = await database('constraints')
+        .select('fundId')
+        .where({ field: 'language', bound: 'equals', value: project.languages[0].node.name })
+        .orWhere(function() {
+            this.where({ field: 'stars', bound: 'lessThan' }).andWhere('value', '>', project.stargazers.totalCount)
+        })
+        .orWhere(function() {
+            this.where({ field: 'stars', bound: 'greaterThan' }).andWhere('value', '<', project.stargazers.totalCount)
+        })
+
+    // for now just grab all of the available funds referenced by the matching constraints
+    const funds = await database('funds')
+        .select('id')
+        .whereIn('id', [...new Set(constraints.map(({ fundId }) => fundId))])
+
+    // TODO: one fund might not be able to support it
+    return funds.map(fund => ({ fundId: fund.id, amount: amount / funds.length }))
 }
