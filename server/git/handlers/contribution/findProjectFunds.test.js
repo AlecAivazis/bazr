@@ -44,7 +44,7 @@ test('can find funds that specify a language criteria', async () => {
     // the amount we want to fund the project
     const amount = 1
 
-    expect(await findProjectFunds(project, amount)).toEqual([{ fundId, amount: 1 }])
+    expect(await findProjectFunds(project, amount)).toEqual([{ fundId: positiveFundId, amount: 1 }])
 })
 
 test('can find funds that set a minimum star criteria', async () => {
