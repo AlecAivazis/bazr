@@ -44,7 +44,9 @@ test('can find funds that specify a language criteria', async () => {
     // the amount we want to fund the project
     const amount = 1
 
-    expect(await findProjectFunds(project, amount)).toEqual([{ fundId: positiveFundId, amount: 1 }])
+    expect(await findProjectFunds(project, amount)).toEqual([
+        { fund: { id: positiveFundId, address: '1234' }, amount: 1 }
+    ])
 })
 
 test('can find funds that set a minimum star criteria', async () => {
@@ -75,7 +77,7 @@ test('can find funds that set a minimum star criteria', async () => {
     // the amount we want to fund the project
     const amount = 1
 
-    expect(await findProjectFunds(project, amount)).toEqual([{ fundId, amount: 1 }])
+    expect(await findProjectFunds(project, amount)).toEqual([{ fund: { id: fundId, address: '1234' }, amount: 1 }])
 })
 
 test('can find funds that set a maximum star criteria', async () => {
@@ -106,7 +108,7 @@ test('can find funds that set a maximum star criteria', async () => {
     // the amount we want to fund the project
     const amount = 1
 
-    expect(await findProjectFunds(project, amount)).toEqual([{ fundId: 1, amount: 1 }])
+    expect(await findProjectFunds(project, amount)).toEqual([{ fund: { id: 1, address: '1234' }, amount: 1 }])
 })
 
 test('splits withdrawl across all matches', async () => {
@@ -147,7 +149,10 @@ test('splits withdrawl across all matches', async () => {
     // the amount we want to fund the project
     const amount = 1
 
-    expect(await findProjectFunds(project, amount)).toEqual([{ fundId: 1, amount: 0.5 }, { fundId: 2, amount: 0.5 }])
+    expect(await findProjectFunds(project, amount)).toEqual([
+        { fund: { id: 1, address: '1234' }, amount: 0.5 },
+        { fund: { id: 2, address: '12341' }, amount: 0.5 }
+    ])
 })
 
 test('handles funds that cannot fully support the project')

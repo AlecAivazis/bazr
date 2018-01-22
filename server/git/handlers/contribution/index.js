@@ -23,18 +23,22 @@ export default async ({ pull_request }, { repo } = {}) => {
     // TODO: wrap all of these in a transaction
 
     // look for the list of users with that name
-    const existingUsers = await database('users').where({ accountName: contributor })
+    const existingUsers = await database('users')
+        .where({ accountName: contributor })
+        .select('id', 'walletAddress')
     // the id of the target user
-    let userId
+    let user
 
     // check if this is the first time we've encountered this user
     if (existingUsers.length === 0) {
         // if so, we need to create a user record
-        userId = (await database('users').insert({ accountName: contributor }))[0]
+        user = {
+            id: (await database('users').insert({ accountName: contributor }))[0]
+        }
         // we know this user
     } else {
         // use the correct id
-        userId = existingUsers[0].id
+        user = existingUsers[0]
     }
 
     // make sure we only reward verified/valid issues designated by the pull request body
@@ -47,7 +51,7 @@ export default async ({ pull_request }, { repo } = {}) => {
     await _rewardContributor({
         project,
         issues,
-        userId,
+        user,
         repo: projectRepository
     })
 }

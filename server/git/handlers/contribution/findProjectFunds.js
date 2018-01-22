@@ -34,9 +34,9 @@ export default async (project: ProjectCriteriaProfile, amount: number): Funding[
 
     // for now just grab all of the available funds referenced by the matching constraints
     const funds = await database('funds')
-        .select('id')
+        .select('id', 'address')
         .whereIn('id', [...new Set(constraints.map(({ fundId }) => fundId))])
 
     // TODO: one fund might not be able to support it
-    return funds.map(fund => ({ fundId: fund.id, amount: amount / funds.length }))
+    return funds.map(fund => ({ fund, amount: amount / funds.length }))
 }

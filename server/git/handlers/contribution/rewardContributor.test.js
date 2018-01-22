@@ -40,7 +40,7 @@ test('funds a transaction using resources from all eligible funds', async () => 
 
     // reward a random user
     await rewardContributor({
-        userId,
+        user: { id: userId },
         project: { id: projectId },
         issues: [{ number: 1, ...issueComments }],
         repo: _mockRepo
@@ -70,7 +70,7 @@ test('adds a non-zero amount transaction for the contribution', async () => {
 
     // reward a random user
     await rewardContributor({
-        userId,
+        user: { id: userId },
         project: { id: projectId },
         issues: [{ number: 1, ...issueComments }],
         repo: _mockRepo
@@ -96,7 +96,7 @@ test('associates a transaction with an existing user', async () => {
 
     // reward a random user
     await rewardContributor({
-        userId: 2,
+        user: { id: 2 },
         project: { id: projectId },
         issues: [{ number: 1, ...issueComments }],
         repo: _mockRepo
@@ -117,7 +117,7 @@ test('creates records for PRs that close multiple transactions', async () => {
 
     // reward a random user
     await rewardContributor({
-        userId: recipientId,
+        user: { id: recipientId },
         project: { id: projectId },
         issues: [{ number: 1, ...issueComments }, { number: 2, ...issueComments }],
         repo: _mockRepo
@@ -138,7 +138,7 @@ test('adds a project membership record to match the transaction', async () => {
 
     // reward a random user
     await rewardContributor({
-        userId,
+        user: { id: userId },
         project: { id: projectId },
         issues: [{ number: 1, ...issueComments }],
         repo: _mockRepo

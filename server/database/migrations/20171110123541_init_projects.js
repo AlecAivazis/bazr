@@ -28,6 +28,7 @@ exports.up = function(knex, Promise) {
             table.string('recipientId').references('users.id')
             table.timestamp('created_at').defaultTo(knex.fn.now())
             table.integer('issueNumber')
+            table.string('transactionHash')
 
             // project foreign key
             table.integer('project').unsigned()

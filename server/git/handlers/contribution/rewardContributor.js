@@ -2,16 +2,18 @@
 import database from '~/server/database'
 import findProjectFunds from './findProjectFunds'
 import amountForContribution from './amountForContribution'
+import { Fund } from '~/contracts'
+import { transferFunds } from '~/server/blockchain'
 
-export default async ({ project, issues, userId, repo }) => {
+export default async ({ project, issues, user, repo }) => {
     // check if the user is not already a member of the project
     if (
         (await database('project_membership')
-            .where({ userId, projectId: project.id })
+            .where({ userId: user.id, projectId: project.id })
             .count())[0]['count(*)'] === 0
     ) {
         // create an entry in the membership table
-        await database('project_membership').insert({ userId, projectId: project.id })
+        await database('project_membership').insert({ userId: user.id, projectId: project.id })
     }
 
     // for each issue we care about
@@ -30,16 +32,26 @@ export default async ({ project, issues, userId, repo }) => {
 
             // TODO: turn this into a batch insert
             // for each piece of funding we could find
-            for (const { fundId, amount } of await findProjectFunds(repo, contributionAmount)) {
+            for (const { fund, amount } of await findProjectFunds(repo, contributionAmount)) {
+                // create a transaction for the transfer (if possible)
+                const transactionHash =
+                    // if we have an address for the user
+                    user.walletAddress && process.env.NODE_ENV !== 'test'
+                        ? // transfer funds to the user
+                          await transferFunds({ from: fund.address, to: user.walletAddress, amount })
+                        : // don't initiate a transfer, we'll deal with it later when we have an address for them
+                          null
+
                 // record a transaction for this contribution
                 await database('transactions').insert({
                     project: project.id,
                     issueNumber: issue.number,
                     created_at: new Date(),
-                    recipientId: userId,
+                    recipientId: user.id,
                     amount,
-                    fund: fundId,
-                    batchNumber: 0
+                    fund: fund.id,
+                    batchNumber: 0,
+                    transactionHash
                 })
             }
         }
