@@ -12,7 +12,7 @@ export default async ({ repo, issues: issueIds }) => {
     // get the information required from the project
     const [project] = await database('projects')
         .where({ repoID: `${repo._owner}/${repo._repo}` })
-        .select('created_at', 'id')
+        .select('created_at', 'id', 'name')
 
     // if we don't recognize the project
     if (!project) {

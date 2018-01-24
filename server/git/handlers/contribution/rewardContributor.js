@@ -38,7 +38,12 @@ export default async ({ project, issues, user, repo }) => {
                     // if we have an address for the user
                     user.walletAddress && process.env.NODE_ENV !== 'test'
                         ? // transfer funds to the user
-                          await transferFunds({ from: fund.address, to: user.walletAddress, amount })
+                          await transferFunds({
+                              from: fund.address,
+                              to: user.walletAddress,
+                              amount,
+                              projectName: project.name
+                          })
                         : // don't initiate a transfer, we'll deal with it later when we have an address for them
                           null
 
