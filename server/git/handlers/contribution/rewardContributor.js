@@ -42,7 +42,7 @@ export default async ({ project, issues, user, repo }) => {
                               from: fund.address,
                               to: user.walletAddress,
                               amount,
-                              projectName: project.name
+                              projectName: project.repoID
                           })
                         : // don't initiate a transfer, we'll deal with it later when we have an address for them
                           null
